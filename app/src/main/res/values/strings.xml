@@ -13,4 +13,7 @@
     <string name="scan_again">Scan again</string>
     <string name="from_file">From File</string>
     <string name="scan">Scan</string>
+    <string name="symbol_next"><![CDATA[>]]></string>
+    <string name="symbol_prev"><![CDATA[<]]></string>
+    <string name="symbol_skip"><![CDATA[>>>]]></string>
 </resources>
