@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="opencv_surface_view" type="id" />
+    <item name="nonogramBoard" type="id" />
 </resources>

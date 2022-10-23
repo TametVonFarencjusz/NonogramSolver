@@ -30,7 +30,7 @@
         <activity
             android:name=".FromFileActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -38,7 +38,7 @@
         <activity
             android:name=".SolverActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -46,7 +46,7 @@
         <activity
             android:name=".PreSolverActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -54,7 +54,7 @@
         <activity
             android:name=".ScanCameraActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -62,7 +62,7 @@
         <activity
             android:name=".PreCameraActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -70,7 +70,7 @@
         <activity
             android:name=".DebugActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -78,7 +78,7 @@
         <activity
             android:name=".SecondActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -86,7 +86,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
