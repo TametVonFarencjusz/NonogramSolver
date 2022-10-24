@@ -7,13 +7,20 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+
 public class NonogramBoardView extends View {
-    private int NUMX = 3;
-    private int NUMY = 3;
+    public int NUMX = 3;
+    public int NUMY = 2;
+    public int NUMADD = 0;
+
+    private int selectedNumX = -1;
+    private int selectedNumY = -1;
 
     private final int lineColor;
     private final int boardColor;
@@ -23,14 +30,17 @@ public class NonogramBoardView extends View {
     private final int fieldFilledNewColor;
     private final int fieldXColor;
     private final int XColor;
+    private final boolean customizable;
+    private final boolean debug = true;
 
-    private final Paint lineColorPaint = new Paint();
-    private final Paint numberPaint = new Paint();
+    private final Paint MainLinePaint = new Paint();
+    private final Paint HelpLinePaint = new Paint();
+    private final Paint NumberPaint = new Paint();
     private final Paint backgroundPaint = new Paint();
-    private final Rect rectNumberPaint = new Rect();
+
+    private final Rect rect = new Rect();
 
     private int fieldSide;
-    private int[] textSize;
 
     public NonogramBoardView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -46,115 +56,187 @@ public class NonogramBoardView extends View {
             fieldFilledNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledNewColor, 0);
             fieldXColor = a.getInteger(R.styleable.NonogramBoardView_fieldXColor, 0);
             XColor = a.getInteger(R.styleable.NonogramBoardView_XColor, 0);
+            customizable = a.getBoolean(R.styleable.NonogramBoardView_customizable, false);
         } finally {
             a.recycle();
         }
     }
 
     @Override
+    public boolean onTouchEvent(MotionEvent event){
+        boolean isValid;
+
+        float x = event.getX();
+        float y = event.getY();
+
+        int action = event.getAction();
+
+        if (action == MotionEvent.ACTION_DOWN){
+            selectedNumX = (int) Math.floor(x/fieldSide);
+            selectedNumY = (int) Math.floor(y/fieldSide);
+            if (selectedNumX < NUMX && selectedNumY < NUMY){
+                selectedNumX = -1;
+                selectedNumY = -1;
+            } else if (selectedNumX >= Var.Width + NUMX || selectedNumY >= NUMY + Var.Height){
+                selectedNumX = -1;
+                selectedNumY = -1;
+            } else {
+                invalidate();
+            }
+
+
+            if (customizable){
+                //CHaNGE VALUE
+            }
+            isValid = true;
+        } else {
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    /*@Override
+    public void invalidate(){
+        int dimension = Math.min(this.getMeasuredWidth(), this.getMeasuredHeight());
+        fieldSide = dimension / Math.max(Var.Height + NUMX, Var.Width + NUMY);
+        setMeasuredDimension(dimension, dimension);
+        super.invalidate();
+    }*/
+
+    @Override
     protected void onMeasure(int width, int height){
         super.onMeasure(width, height);
 
         int dimension = Math.min(this.getMeasuredWidth(), this.getMeasuredHeight());
-        fieldSide = dimension / Math.max(Var.Height + NUMX, Var.Width + NUMY);
-
         setMeasuredDimension(dimension, dimension);
-    }
-
-    private int skipDistX() {
-        return fieldSide * NUMX;
-    }
-
-    private int skipDistY() {
-        return fieldSide * NUMY;
     }
 
     @Override
     protected void onDraw(Canvas canvas){
+        fieldSide = Math.min(this.getWidth(), this.getHeight()) / Math.max(Var.Height + NUMY, Var.Width + NUMX);
+
+        setDefault();
+        drawDebug(canvas);
         drawBackground(canvas);
+        drawSelected(canvas);
         drawMainLines(canvas);
         drawHelpLines(canvas);
         drawNumbers(canvas);
     }
 
-    private void setPaintLine() {
-        lineColorPaint.setStyle(Paint.Style.STROKE);
-        lineColorPaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height, Var.Height), 2));
-        lineColorPaint.setColor(lineColor);
-        lineColorPaint.setAntiAlias(true);
+    private void setDefault() {
+        setPaintLineDefault();
+        setPaintLineDottedDefault();
+        numberPaintSetDefault();
     }
 
-    private void setPaintLineDotted() {
-        lineColorPaint.setStyle(Paint.Style.FILL);
-        lineColorPaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height, Var.Height), 2)/2);
-        lineColorPaint.setPathEffect(new DashPathEffect(new float[] {5f,5f}, 0f));
-        lineColorPaint.setColor(lineColor);
-        lineColorPaint.setAntiAlias(true);
+    private int[] realSize(){
+        return new int[] {(NUMX + Var.Width) * fieldSide, (NUMY + Var.Height) * fieldSide};
+    }
+
+    private int[] skipDist() {
+        return new int[] {fieldSide * NUMX, fieldSide * NUMY};
+    }
+    
+    private void setPaintLineDefault() {
+        MainLinePaint.setStyle(Paint.Style.STROKE);
+        MainLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height, Var.Width), 2));
+        MainLinePaint.setColor(lineColor);
+        MainLinePaint.setAntiAlias(true);
+    }
+
+    private void setPaintLineDottedDefault(){
+        HelpLinePaint.setStyle(Paint.Style.FILL);
+        HelpLinePaint.setStrokeWidth(Math.max(10 - Math.max(Var.Height, Var.Width)/2, 1));
+        HelpLinePaint.setPathEffect(new DashPathEffect(new float[] {2f,2f}, 0f));
+        HelpLinePaint.setColor(lineColor);
+        HelpLinePaint.setAntiAlias(true);
     }
 
     private void numberPaintSetDefault(){
-        numberPaint.setTextSize(fieldSide * 0.7f);
-        numberPaint.setColor(numberColor);
-        numberPaint.setAntiAlias(true);
-        numberPaint.setStyle(Paint.Style.FILL);
+        NumberPaint.setTextSize(fieldSide * 0.7f);
+        NumberPaint.setColor(numberColor);
+        NumberPaint.setAntiAlias(true);
+        NumberPaint.setStyle(Paint.Style.FILL);
     }
 
-    private void backgroundPaintSetDefault(int style){
-        backgroundPaint.setColor(style == 0 ? boardColor : boardColor2);
+    private void backgroundPaintSet(int style){
+        int[] color = new int[] {boardColor, boardColor2, fieldFilledColor, fieldFilledNewColor, fieldXColor};
+        backgroundPaint.setColor(color[style]);
         backgroundPaint.setAntiAlias(true);
         backgroundPaint.setStyle(Paint.Style.FILL);
     }
 
     private void drawBackground(Canvas canvas) {
-        backgroundPaintSetDefault(1);
-        canvas.drawRect(skipDistX(), 0, fieldSide * Var.Width + skipDistX(), skipDistY(), backgroundPaint);
-        canvas.drawRect(0, skipDistY(), skipDistX(), fieldSide * Var.Height + skipDistY(), backgroundPaint);
-        backgroundPaintSetDefault(0);
-        canvas.drawRect(skipDistX(), skipDistY(), fieldSide * Var.Width + skipDistX(), fieldSide * Var.Height + skipDistX(), backgroundPaint);
+        backgroundPaintSet(1);
+        canvas.drawRect(skipDist()[0], 0, fieldSide * Var.Width + skipDist()[0], skipDist()[1], backgroundPaint);
+        canvas.drawRect(0, skipDist()[1], skipDist()[0], fieldSide * Var.Height + skipDist()[1], backgroundPaint);
+        backgroundPaintSet(0);
+        canvas.drawRect(skipDist()[0], skipDist()[1], fieldSide * Var.Width + skipDist()[0], fieldSide * Var.Height + skipDist()[1], backgroundPaint);
     }
 
-    private void drawNumbers(Canvas canvas){
-        numberPaintSetDefault();
-        for (int col = 0; col < Var.Width; col++){
-            for (int num = 0; num < NUMX; num++) {
-                String text = Integer.toString(col * col + num);
-                numberPaintSetDefault();
-                numberPaint.getTextBounds(text, 0, text.length(), rectNumberPaint);
+    private void drawSelected(Canvas canvas) {
+        backgroundPaintSet(2);
+        canvas.drawRect(selectedNumX * fieldSide, selectedNumY * fieldSide, (selectedNumX + 1) * fieldSide, (selectedNumY + 1) * fieldSide, backgroundPaint);
+    }
 
-                canvas.drawText(text, (col * fieldSide) + (fieldSide - numberPaint.measureText(text)) / 2 + skipDistX(), ((num + 1) * fieldSide) - (fieldSide - rectNumberPaint.height()) / 2, numberPaint);
+    private void drawDebug(Canvas canvas) {
+        backgroundPaintSet(4);
+        canvas.drawRect(0, 0, getWidth(), getHeight(), backgroundPaint);
+    }
+    
+    private void drawNumbers(Canvas canvas){
+        //Upper Nums
+        ArrayList<ArrayList<Integer>> numsY = Var.randomIntListList(Var.Width, NUMY, 5);
+        for (int col = 0; col < Var.Width; col++){
+            for (int num = 0; num < numsY.get(col).size(); num++) {
+                String text = Integer.toString(numsY.get(col).get(num));
+                NumberPaint.getTextBounds(text, 0, text.length(), rect);
+                canvas.drawText(text, (col * fieldSide) + (fieldSide - NumberPaint.measureText(text)) / 2 + skipDist()[0], ((NUMY - num) * fieldSide) - (fieldSide - rect.height()) / 2, NumberPaint);
             }
         }
-
-        for (int row = 0; row < Var.Height + 1; row++){
-            for (int num = 0; num < NUMY; num++) {
-                String text = Integer.toString(row * row + num);
-                numberPaintSetDefault();
-                numberPaint.getTextBounds(text, 0, text.length(), rectNumberPaint);
-
-                canvas.drawText(text, (num * fieldSide) + (fieldSide - numberPaint.measureText(text)) / 2, ((row + 1) * fieldSide) - (fieldSide - rectNumberPaint.height()) / 2 + skipDistY(), numberPaint);
+        //Left Nums
+        ArrayList<ArrayList<Integer>> numsX = Var.randomIntListList(Var.Height, NUMX, 5);
+        for (int row = 0; row < Var.Height ; row++){
+            for (int num = 0; num < numsX.get(row).size(); num++) {
+                String text = Integer.toString(numsX.get(row).get(num));
+                NumberPaint.getTextBounds(text, 0, text.length(), rect);
+                canvas.drawText(text, ((NUMX - num - 1) * fieldSide) + (fieldSide - NumberPaint.measureText(text)) / 2, ((row + 1) * fieldSide) - (fieldSide - rect.height()) / 2 + skipDist()[1], NumberPaint);
             }
         }
     }
 
     private void drawMainLines(Canvas canvas){
-        setPaintLine();
+        setPaintLineDefault();
         for (int col = 0; col < Var.Width + 1; col++){
-            canvas.drawLine(fieldSide * col + skipDistX(), 0, fieldSide * col + skipDistX(), getWidth(), lineColorPaint);
+            canvas.drawLine(fieldSide * col + skipDist()[0], 0, fieldSide * col + skipDist()[0], realSize()[1], MainLinePaint);
         }
 
         for (int row = 0; row < Var.Height + 1; row++){
-            canvas.drawLine( 0,fieldSide * row + skipDistY(), getHeight(), fieldSide * row + skipDistY(), lineColorPaint);
+            canvas.drawLine( 0,fieldSide * row + skipDist()[1], realSize()[0], fieldSide * row + skipDist()[1], MainLinePaint);
         }
     }
 
     private void drawHelpLines(Canvas canvas){
-        setPaintLineDotted();
+        setPaintLineDottedDefault();
         for (int col = 1; col < NUMX; col++){
-            canvas.drawLine(fieldSide * col, skipDistY(), fieldSide * col, getWidth(), lineColorPaint);
+            canvas.drawLine(fieldSide * col, skipDist()[1], fieldSide * col, realSize()[1], HelpLinePaint);
         }
 
         for (int row = 1; row < NUMY; row++){
-            canvas.drawLine( skipDistX(),fieldSide * row, getHeight(), fieldSide * row, lineColorPaint);
+            canvas.drawLine( skipDist()[0],fieldSide * row, realSize()[0], fieldSide * row, HelpLinePaint);
         }
+    }
+    
+    private int[] posNumY(int x, int y){
+        return new int[] {fieldSide * x + skipDist()[0], fieldSide * y};
+    }
+
+    private int[] posNumX(int x, int y){
+        return new int[] {fieldSide * x, fieldSide * y + skipDist()[1]};
+    }
+
+    private int[] posField(int x, int y){
+        return new int[] {fieldSide * x + skipDist()[0], fieldSide * y + skipDist()[1]};
     }
 }

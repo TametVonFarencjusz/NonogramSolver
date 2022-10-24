@@ -9,5 +9,6 @@
         <attr name="fieldFilledNewColor" format="color"/>
         <attr name="fieldXColor" format="color"/>
         <attr name="XColor" format="color"/>
+        <attr name="customizable" format="boolean"/>
     </declare-styleable>
 </resources>

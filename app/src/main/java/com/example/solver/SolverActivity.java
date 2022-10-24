@@ -18,6 +18,8 @@ public class SolverActivity extends AppCompatActivity {
     }
 
     private void setupButton() {
+        NonogramBoardView nonoView = (NonogramBoardView) findViewById(R.id.nonogramBoard);
+
         Button btnBack = (Button) findViewById(R.id.back);
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -26,17 +28,25 @@ public class SolverActivity extends AppCompatActivity {
             }
         });
 
-        /*Button btnNext = (Button) findViewById(R.id.next);
+        Button btnNext = (Button) findViewById(R.id.next_step);
         btnNext.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(PreSolverActivity.this, SolverActivity.class);
-                startActivity(intent);
-                finish();
+                nonoView.NUMY += 1;
+                nonoView.invalidate();
             }
         });
 
-        Button btnScan = (Button) findViewById(R.id.scan);
+        Button btnPrev = (Button) findViewById(R.id.prev_step);
+        btnPrev.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                nonoView.NUMY -= 1;
+                nonoView.invalidate();
+            }
+        });
+
+        /*Button btnScan = (Button) findViewById(R.id.scan);
         btnScan.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
