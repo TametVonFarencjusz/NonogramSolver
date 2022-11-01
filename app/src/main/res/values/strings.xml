@@ -16,4 +16,5 @@
     <string name="symbol_next"><![CDATA[>]]></string>
     <string name="symbol_prev"><![CDATA[<]]></string>
     <string name="symbol_skip"><![CDATA[>>>]]></string>
+    <string name="symbol_begin"><![CDATA[<<<]]></string>
 </resources>

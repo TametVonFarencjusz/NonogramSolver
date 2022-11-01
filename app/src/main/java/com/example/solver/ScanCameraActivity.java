@@ -21,6 +21,8 @@ import org.opencv.imgproc.Imgproc;
 import java.util.Collections;
 import java.util.List;
 
+import solver.NonogramBoard;
+
 public class ScanCameraActivity extends CameraActivity {
     private CameraBridgeViewBase mOpenCvCameraView;
 
@@ -64,6 +66,10 @@ public class ScanCameraActivity extends CameraActivity {
         Button btnNext = (Button) findViewById(R.id.temp);
         btnNext.setOnClickListener(view -> {
             Intent intent = new Intent(ScanCameraActivity.this, PreSolverActivity.class);
+            //Nonogram
+            Var.fillNonogram();
+            Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
+            //
             startActivity(intent);
             finish();
         });

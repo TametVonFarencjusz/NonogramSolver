@@ -41,9 +41,9 @@ public class FromFileActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 try {
-                    Var.Width = Integer.parseInt(String.valueOf(widthET.getText()));
-                    Var.Height = Integer.parseInt(String.valueOf(heightET.getText()));
-                    if (Var.Width <= 0 || Var.Height <= 0) throw new Exception("0");
+                    //Var.Width = Integer.parseInt(String.valueOf(widthET.getText()));
+                    //Var.Height = Integer.parseInt(String.valueOf(heightET.getText()));
+                    //if (Var.Width <= 0 || Var.Height <= 0) throw new Exception("0");
 
                     //Toast.makeText(PreCameraActivity.this, "Height: " + heightET.getText(), Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(FromFileActivity.this, PreSolverActivity.class);

@@ -14,13 +14,19 @@ import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
 
+import solver.Step;
+
 public class NonogramBoardView extends View {
-    public int NUMX = 3;
-    public int NUMY = 2;
+    public int NUMX = 5;
+    public int NUMY = 5;
     public int NUMADD = 0;
 
     private int selectedNumX = -1;
     private int selectedNumY = -1;
+
+    public int stepLineHorizontal = -1;
+    public int stepLineVertical = -1;
+
 
     private final int lineColor;
     private final int boardColor;
@@ -34,9 +40,12 @@ public class NonogramBoardView extends View {
     private final boolean debug = true;
 
     private final Paint MainLinePaint = new Paint();
+    private final Paint StepLinePaint = new Paint();
     private final Paint HelpLinePaint = new Paint();
     private final Paint NumberPaint = new Paint();
     private final Paint backgroundPaint = new Paint();
+    private final Paint fieldPaint = new Paint();
+
 
     private final Rect rect = new Rect();
 
@@ -54,8 +63,8 @@ public class NonogramBoardView extends View {
             numberColor = a.getInteger(R.styleable.NonogramBoardView_numberColor, 0);
             fieldFilledColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledColor, 0);
             fieldFilledNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledNewColor, 0);
-            fieldXColor = a.getInteger(R.styleable.NonogramBoardView_fieldXColor, 0);
-            XColor = a.getInteger(R.styleable.NonogramBoardView_XColor, 0);
+            fieldXColor = a.getInteger(R.styleable.NonogramBoardView_fieldXColor, 9990);
+            XColor = a.getInteger(R.styleable.NonogramBoardView_XColor, 1000);
             customizable = a.getBoolean(R.styleable.NonogramBoardView_customizable, false);
         } finally {
             a.recycle();
@@ -65,10 +74,8 @@ public class NonogramBoardView extends View {
     @Override
     public boolean onTouchEvent(MotionEvent event){
         boolean isValid;
-
         float x = event.getX();
         float y = event.getY();
-
         int action = event.getAction();
 
         if (action == MotionEvent.ACTION_DOWN){
@@ -77,13 +84,12 @@ public class NonogramBoardView extends View {
             if (selectedNumX < NUMX && selectedNumY < NUMY){
                 selectedNumX = -1;
                 selectedNumY = -1;
-            } else if (selectedNumX >= Var.Width + NUMX || selectedNumY >= NUMY + Var.Height){
+            } else if (selectedNumX >= Var.Width() + NUMX || selectedNumY >= NUMY + Var.Height()){
                 selectedNumX = -1;
                 selectedNumY = -1;
             } else {
                 invalidate();
             }
-
 
             if (customizable){
                 //CHaNGE VALUE
@@ -113,25 +119,46 @@ public class NonogramBoardView extends View {
 
     @Override
     protected void onDraw(Canvas canvas){
-        fieldSide = Math.min(this.getWidth(), this.getHeight()) / Math.max(Var.Height + NUMY, Var.Width + NUMX);
+        fieldSide = Math.min(this.getWidth(), this.getHeight()) / Math.max(Var.Height() + NUMY, Var.Width() + NUMX);
 
         setDefault();
         drawDebug(canvas);
         drawBackground(canvas);
-        drawSelected(canvas);
+
+        if (customizable) drawSelected(canvas);
+        else drawFields(canvas);
+
         drawMainLines(canvas);
         drawHelpLines(canvas);
+
+        if (!customizable) drawStepLines(canvas);
+
         drawNumbers(canvas);
+    }
+
+    private void drawFields(Canvas canvas) {
+        for (int i = 0; i < Var.Width(); i++){
+            for (int j = 0; j < Var.Height(); j++) {
+                fieldPaintSet(Var.nonogramBoard.board[i][j].type);
+                //fieldPaintSet(Var.rand.nextInt(5) - 2);
+                canvas.drawRect(i * fieldSide + skipDist(0), j * fieldSide + skipDist(1), (i + 1) * fieldSide + skipDist(0), (j + 1) * fieldSide + skipDist(1), fieldPaint);
+            }
+        }
     }
 
     private void setDefault() {
         setPaintLineDefault();
+        setPaintStepLineDefault();
         setPaintLineDottedDefault();
         numberPaintSetDefault();
     }
 
     private int[] realSize(){
-        return new int[] {(NUMX + Var.Width) * fieldSide, (NUMY + Var.Height) * fieldSide};
+        return new int[] {(NUMX + Var.Width()) * fieldSide, (NUMY + Var.Height()) * fieldSide};
+    }
+
+    private int skipDist(int a) {
+        return skipDist()[a];
     }
 
     private int[] skipDist() {
@@ -140,14 +167,21 @@ public class NonogramBoardView extends View {
     
     private void setPaintLineDefault() {
         MainLinePaint.setStyle(Paint.Style.STROKE);
-        MainLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height, Var.Width), 2));
+        MainLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height(), Var.Width()), 2));
         MainLinePaint.setColor(lineColor);
         MainLinePaint.setAntiAlias(true);
     }
 
+    private void setPaintStepLineDefault() {
+        StepLinePaint.setStyle(Paint.Style.STROKE);
+        StepLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height(), Var.Width()), 2));
+        StepLinePaint.setColor(fieldFilledColor);
+        StepLinePaint.setAntiAlias(true);
+    }
+
     private void setPaintLineDottedDefault(){
         HelpLinePaint.setStyle(Paint.Style.FILL);
-        HelpLinePaint.setStrokeWidth(Math.max(10 - Math.max(Var.Height, Var.Width)/2, 1));
+        HelpLinePaint.setStrokeWidth(Math.max(10 - Math.max(Var.Height(), Var.Width())/2, 1));
         HelpLinePaint.setPathEffect(new DashPathEffect(new float[] {2f,2f}, 0f));
         HelpLinePaint.setColor(lineColor);
         HelpLinePaint.setAntiAlias(true);
@@ -167,12 +201,19 @@ public class NonogramBoardView extends View {
         backgroundPaint.setStyle(Paint.Style.FILL);
     }
 
+    private void fieldPaintSet(int style){
+        int[] color = new int[] {fieldXColor, boardColor2, boardColor, fieldFilledColor, fieldFilledNewColor};
+        fieldPaint.setColor(color[style+2]);
+        fieldPaint.setAntiAlias(true);
+        fieldPaint.setStyle(Paint.Style.FILL);
+    }
+
     private void drawBackground(Canvas canvas) {
         backgroundPaintSet(1);
-        canvas.drawRect(skipDist()[0], 0, fieldSide * Var.Width + skipDist()[0], skipDist()[1], backgroundPaint);
-        canvas.drawRect(0, skipDist()[1], skipDist()[0], fieldSide * Var.Height + skipDist()[1], backgroundPaint);
+        canvas.drawRect(skipDist()[0], 0, fieldSide * Var.Width() + skipDist()[0], skipDist()[1], backgroundPaint);
+        canvas.drawRect(0, skipDist()[1], skipDist()[0], fieldSide * Var.Height() + skipDist()[1], backgroundPaint);
         backgroundPaintSet(0);
-        canvas.drawRect(skipDist()[0], skipDist()[1], fieldSide * Var.Width + skipDist()[0], fieldSide * Var.Height + skipDist()[1], backgroundPaint);
+        canvas.drawRect(skipDist()[0], skipDist()[1], fieldSide * Var.Width() + skipDist()[0], fieldSide * Var.Height() + skipDist()[1], backgroundPaint);
     }
 
     private void drawSelected(Canvas canvas) {
@@ -187,19 +228,17 @@ public class NonogramBoardView extends View {
     
     private void drawNumbers(Canvas canvas){
         //Upper Nums
-        ArrayList<ArrayList<Integer>> numsY = Var.randomIntListList(Var.Width, NUMY, 5);
-        for (int col = 0; col < Var.Width; col++){
-            for (int num = 0; num < numsY.get(col).size(); num++) {
-                String text = Integer.toString(numsY.get(col).get(num));
+        for (int col = 0; col < Var.Width(); col++){
+            for (int num = 0; num < Var.ver[col].size(); num++) {
+                String text = Integer.toString(Var.ver[col].get(Var.ver[col].size() - num - 1));
                 NumberPaint.getTextBounds(text, 0, text.length(), rect);
                 canvas.drawText(text, (col * fieldSide) + (fieldSide - NumberPaint.measureText(text)) / 2 + skipDist()[0], ((NUMY - num) * fieldSide) - (fieldSide - rect.height()) / 2, NumberPaint);
             }
         }
         //Left Nums
-        ArrayList<ArrayList<Integer>> numsX = Var.randomIntListList(Var.Height, NUMX, 5);
-        for (int row = 0; row < Var.Height ; row++){
-            for (int num = 0; num < numsX.get(row).size(); num++) {
-                String text = Integer.toString(numsX.get(row).get(num));
+        for (int row = 0; row < Var.Width(); row++){
+            for (int num = 0; num < Var.hor[row].size(); num++) {
+                String text = Integer.toString(Var.hor[row].get(Var.hor[row].size() - num - 1));
                 NumberPaint.getTextBounds(text, 0, text.length(), rect);
                 canvas.drawText(text, ((NUMX - num - 1) * fieldSide) + (fieldSide - NumberPaint.measureText(text)) / 2, ((row + 1) * fieldSide) - (fieldSide - rect.height()) / 2 + skipDist()[1], NumberPaint);
             }
@@ -207,14 +246,24 @@ public class NonogramBoardView extends View {
     }
 
     private void drawMainLines(Canvas canvas){
-        setPaintLineDefault();
-        for (int col = 0; col < Var.Width + 1; col++){
+        for (int col = 0; col < Var.Width() + 1; col++){
             canvas.drawLine(fieldSide * col + skipDist()[0], 0, fieldSide * col + skipDist()[0], realSize()[1], MainLinePaint);
         }
 
-        for (int row = 0; row < Var.Height + 1; row++){
+        for (int row = 0; row < Var.Height() + 1; row++){
             canvas.drawLine( 0,fieldSide * row + skipDist()[1], realSize()[0], fieldSide * row + skipDist()[1], MainLinePaint);
         }
+    }
+
+    private void drawStepLines(Canvas canvas){
+        if (stepLineHorizontal >= 0){
+            canvas.drawLine( 0,fieldSide * stepLineHorizontal + skipDist(1), realSize()[0], fieldSide * stepLineHorizontal + skipDist(1), StepLinePaint);
+            canvas.drawLine( 0,fieldSide * (stepLineHorizontal+1) + skipDist(1), realSize()[0], fieldSide * (stepLineHorizontal+1) + skipDist(1), StepLinePaint);
+        } else if (stepLineVertical >= 0){
+            canvas.drawLine(fieldSide * stepLineVertical + skipDist(0), 0, fieldSide * stepLineVertical + skipDist()[0], realSize()[1], StepLinePaint);
+            canvas.drawLine(fieldSide * (stepLineVertical+1) + skipDist(0), 0, fieldSide * (stepLineVertical+1) + skipDist()[0], realSize()[1], StepLinePaint);
+        }
+
     }
 
     private void drawHelpLines(Canvas canvas){
@@ -238,5 +287,18 @@ public class NonogramBoardView extends View {
 
     private int[] posField(int x, int y){
         return new int[] {fieldSide * x + skipDist()[0], fieldSide * y + skipDist()[1]};
+    }
+
+    public void clearStepLine(){
+        stepLineHorizontal = -1;
+        stepLineVertical = -1;
+    }
+    public void setStepLine(Step step){
+        clearStepLine();
+        if (step.isHorizontal){
+            stepLineHorizontal = step.line;
+        } else {
+            stepLineVertical = step.line;
+        }
     }
 }
