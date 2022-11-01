@@ -28,14 +28,17 @@ public class NonogramBoardView extends View {
     public int stepLineVertical = -1;
 
 
-    private final int lineColor;
+    private final int mainLineColor;
     private final int boardColor;
     private final int boardColor2;
     private final int numberColor;
     private final int fieldFilledColor;
     private final int fieldFilledNewColor;
-    private final int fieldXColor;
-    private final int XColor;
+    private final int fieldEmptyColor;
+    private final int fieldEmptyNewColor;
+    private final int fieldUnknownColor;
+    private final int stepLineColor;
+
     private final boolean customizable;
     private final boolean debug = true;
 
@@ -57,14 +60,16 @@ public class NonogramBoardView extends View {
         TypedArray a = context.getTheme().obtainStyledAttributes(attrs, R.styleable.NonogramBoardView, 0, 0);
 
         try {
-            lineColor = a.getInteger(R.styleable.NonogramBoardView_lineColor, 0);
+            mainLineColor = a.getInteger(R.styleable.NonogramBoardView_mainLineColor, 0);
             boardColor = a.getInteger(R.styleable.NonogramBoardView_boardColor, 0);
             boardColor2 = a.getInteger(R.styleable.NonogramBoardView_boardColor2, 0);
             numberColor = a.getInteger(R.styleable.NonogramBoardView_numberColor, 0);
             fieldFilledColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledColor, 0);
             fieldFilledNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledNewColor, 0);
-            fieldXColor = a.getInteger(R.styleable.NonogramBoardView_fieldXColor, 9990);
-            XColor = a.getInteger(R.styleable.NonogramBoardView_XColor, 1000);
+            fieldEmptyColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyColor, 0);
+            fieldEmptyNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyNewColor, 0);
+            fieldUnknownColor = a.getInteger(R.styleable.NonogramBoardView_fieldUnknownColor, 0);
+            stepLineColor = a.getInteger(R.styleable.NonogramBoardView_stepLineColor, 0);
             customizable = a.getBoolean(R.styleable.NonogramBoardView_customizable, false);
         } finally {
             a.recycle();
@@ -168,14 +173,14 @@ public class NonogramBoardView extends View {
     private void setPaintLineDefault() {
         MainLinePaint.setStyle(Paint.Style.STROKE);
         MainLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height(), Var.Width()), 2));
-        MainLinePaint.setColor(lineColor);
+        MainLinePaint.setColor(mainLineColor);
         MainLinePaint.setAntiAlias(true);
     }
 
     private void setPaintStepLineDefault() {
         StepLinePaint.setStyle(Paint.Style.STROKE);
         StepLinePaint.setStrokeWidth(Math.max(20 - Math.max(Var.Height(), Var.Width()), 2));
-        StepLinePaint.setColor(fieldFilledColor);
+        StepLinePaint.setColor(stepLineColor);
         StepLinePaint.setAntiAlias(true);
     }
 
@@ -183,7 +188,7 @@ public class NonogramBoardView extends View {
         HelpLinePaint.setStyle(Paint.Style.FILL);
         HelpLinePaint.setStrokeWidth(Math.max(10 - Math.max(Var.Height(), Var.Width())/2, 1));
         HelpLinePaint.setPathEffect(new DashPathEffect(new float[] {2f,2f}, 0f));
-        HelpLinePaint.setColor(lineColor);
+        HelpLinePaint.setColor(mainLineColor);
         HelpLinePaint.setAntiAlias(true);
     }
 
@@ -195,14 +200,14 @@ public class NonogramBoardView extends View {
     }
 
     private void backgroundPaintSet(int style){
-        int[] color = new int[] {boardColor, boardColor2, fieldFilledColor, fieldFilledNewColor, fieldXColor};
+        int[] color = new int[] {boardColor, boardColor2, fieldFilledColor, fieldFilledNewColor, fieldEmptyNewColor};
         backgroundPaint.setColor(color[style]);
         backgroundPaint.setAntiAlias(true);
         backgroundPaint.setStyle(Paint.Style.FILL);
     }
 
     private void fieldPaintSet(int style){
-        int[] color = new int[] {fieldXColor, boardColor2, boardColor, fieldFilledColor, fieldFilledNewColor};
+        int[] color = new int[] {fieldEmptyNewColor, fieldEmptyColor, fieldUnknownColor, fieldFilledColor, fieldFilledNewColor};
         fieldPaint.setColor(color[style+2]);
         fieldPaint.setAntiAlias(true);
         fieldPaint.setStyle(Paint.Style.FILL);

@@ -13,14 +13,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:lineColor="#5555FF"
-        app:boardColor="#ABABABAB"
-        app:boardColor2="#333333"
-        app:numberColor="#3300FF"
-        app:fieldFilledColor="#228888"
+        app:mainLineColor="#000000"
+        app:boardColor="#ABABAB"
+        app:boardColor2="#FFFFFF"
+        app:numberColor="#000000"
+
+        app:fieldFilledColor="#000000"
         app:fieldFilledNewColor="#FFFF00"
-        app:fieldXColor="#991111"
-        app:XColor="#00FF00"/>
+        app:fieldEmptyNewColor="#991111"
+        app:fieldEmptyColor="#FFFFFF"
+        app:fieldUnknownColor="#999999"
+        app:stepLineColor="#00FF00"/>
 
     <Button
         android:id="@+id/begin"

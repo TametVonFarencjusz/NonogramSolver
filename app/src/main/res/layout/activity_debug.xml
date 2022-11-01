@@ -13,5 +13,5 @@
         custom:layout_constraintEnd_toEndOf="parent"
         custom:layout_constraintStart_toStartOf="parent"
         custom:layout_constraintTop_toTopOf="parent"
-        custom:lineColor="#5555FF" />
+        custom:mainLineColor="#5555FF" />
 </androidx.constraintlayout.widget.ConstraintLayout>

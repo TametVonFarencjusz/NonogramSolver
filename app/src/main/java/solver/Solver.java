@@ -138,16 +138,19 @@ public class Solver {
         return removeFlag;
     }
 
-    private boolean deleteFieldLines(){
+    private boolean deleteFieldLines(boolean horizontal){
         //System.out.println("deleteFieldLines");
-        //System.out.println("Horizontal");
         boolean deleteFlag = false;
-        for (int i = 0; i < nonogram.Height(); i++){
-            deleteFlag |= deleteLines(hor_lines[i], nonogram.getHorLine(i), nonogram.Width());
-        }
-        //System.out.println("Vertical");
-        for (int i = 0; i < nonogram.Width(); i++){
-            deleteFlag |= deleteLines(ver_lines[i], nonogram.getVerLine(i), nonogram.Height());
+        if (horizontal){
+            //System.out.println("Horizontal");
+            for (int i = 0; i < nonogram.Height(); i++){
+                deleteFlag |= deleteLines(hor_lines[i], nonogram.getHorLine(i), nonogram.Width());
+            }
+        } else {
+            //System.out.println("Vertical");
+            for (int i = 0; i < nonogram.Width(); i++) {
+                deleteFlag |= deleteLines(ver_lines[i], nonogram.getVerLine(i), nonogram.Height());
+            }
         }
         return deleteFlag;
     }
@@ -176,67 +179,71 @@ public class Solver {
         }
         return sum;
     }
-    private boolean solveFieldLines(){
+    private boolean solveFieldLines(boolean horizontal){
         //System.out.println("solveFieldLines");
         boolean solveFlag = false;
-        for (int j = 0; j < nonogram.Height(); j++){
-            boolean localSolveFlag = false;
-            //Getting solved lines
-            int[] sum = solveLines(hor_lines[j], nonogram.Width());
-            for (int i = 0; i < nonogram.Width(); i++){
-                if (nonogram.board[i][j].type == Field.UNKNOW) {
-                    if (sum[i] > 0) {
-                        nonogram.board[i][j].type = Field.FILLED_NEW;
-                        solveFlag = true;
-                        localSolveFlag = true;
-                    }
-                    if (sum[i] < 0) {
-                        nonogram.board[i][j].type = Field.EMPTY_NEW;
-                        solveFlag = true;
-                        localSolveFlag = true;
-                    }
-                }
-            }
-            if (localSolveFlag) {
-                Step step = new Step(true, j, nonogram.getHorLine(j));
+        if (horizontal) {
+            for (int j = 0; j < nonogram.Height(); j++) {
+                boolean localSolveFlag = false;
+                //Getting solved lines
+                int[] sum = solveLines(hor_lines[j], nonogram.Width());
                 for (int i = 0; i < nonogram.Width(); i++) {
-                    if (nonogram.board[i][j].type == Field.FILLED_NEW) {
-                        nonogram.board[i][j].type = Field.FILLED;
-                    } else if (nonogram.board[i][j].type == Field.EMPTY_NEW) {
-                        nonogram.board[i][j].type = Field.EMPTY;
+                    if (nonogram.board[i][j].type == Field.UNKNOW) {
+                        if (sum[i] > 0) {
+                            nonogram.board[i][j].type = Field.FILLED_NEW;
+                            solveFlag = true;
+                            localSolveFlag = true;
+                        }
+                        if (sum[i] < 0) {
+                            nonogram.board[i][j].type = Field.EMPTY_NEW;
+                            solveFlag = true;
+                            localSolveFlag = true;
+                        }
                     }
                 }
-                steps.add(step);
+                if (localSolveFlag) {
+                    Step step = new Step(true, j, nonogram.getHorLine(j));
+                    for (int i = 0; i < nonogram.Width(); i++) {
+                        if (nonogram.board[i][j].type == Field.FILLED_NEW) {
+                            nonogram.board[i][j].type = Field.FILLED;
+                        } else if (nonogram.board[i][j].type == Field.EMPTY_NEW) {
+                            nonogram.board[i][j].type = Field.EMPTY;
+                        }
+                    }
+                    steps.add(step);
+                }
             }
         }
-        for (int i = 0; i < nonogram.Width(); i++){
-            boolean localSolveFlag = false;
-            int[] sum = solveLines(ver_lines[i], nonogram.Height());
-            for (int j = 0; j < nonogram.Height(); j++){
-                if (nonogram.board[i][j].type == Field.UNKNOW) {
-                    if (sum[j] > 0) {
-                        nonogram.board[i][j].type = Field.FILLED_NEW;
-                        solveFlag = true;
-                        localSolveFlag = true;
-                    }
-                    if (sum[j] < 0) {
-                        nonogram.board[i][j].type = Field.EMPTY_NEW;
-                        solveFlag = true;
-                        localSolveFlag = true;
-
-                    }
-                }
-            }
-            if (localSolveFlag) {
-                Step step = new Step(false, i, nonogram.getVerLine(i));
+        else {
+            for (int i = 0; i < nonogram.Width(); i++) {
+                boolean localSolveFlag = false;
+                int[] sum = solveLines(ver_lines[i], nonogram.Height());
                 for (int j = 0; j < nonogram.Height(); j++) {
-                    if (nonogram.board[i][j].type == Field.FILLED_NEW) {
-                        nonogram.board[i][j].type = Field.FILLED;
-                    } else if (nonogram.board[i][j].type == Field.EMPTY_NEW) {
-                        nonogram.board[i][j].type = Field.EMPTY;
+                    if (nonogram.board[i][j].type == Field.UNKNOW) {
+                        if (sum[j] > 0) {
+                            nonogram.board[i][j].type = Field.FILLED_NEW;
+                            solveFlag = true;
+                            localSolveFlag = true;
+                        }
+                        if (sum[j] < 0) {
+                            nonogram.board[i][j].type = Field.EMPTY_NEW;
+                            solveFlag = true;
+                            localSolveFlag = true;
+
+                        }
                     }
                 }
-                steps.add(step);
+                if (localSolveFlag) {
+                    Step step = new Step(false, i, nonogram.getVerLine(i));
+                    for (int j = 0; j < nonogram.Height(); j++) {
+                        if (nonogram.board[i][j].type == Field.FILLED_NEW) {
+                            nonogram.board[i][j].type = Field.FILLED;
+                        } else if (nonogram.board[i][j].type == Field.EMPTY_NEW) {
+                            nonogram.board[i][j].type = Field.EMPTY;
+                        }
+                    }
+                    steps.add(step);
+                }
             }
         }
         return solveFlag;
@@ -250,7 +257,6 @@ public class Solver {
         }
         return true;
     }
-
     private boolean checkSolved(){
         NonogramBoard nono = Board.generate(nonogram);
         //System.out.println(nono);
@@ -315,6 +321,7 @@ public class Solver {
     public boolean checkFirstErrors(){
         return checkNumSumError() || checkNumError();
     }
+
     public boolean solve(){
         if (checkFirstErrors()) return false;
         boolean solved = solveLR();
@@ -324,7 +331,15 @@ public class Solver {
 
     public boolean solveLR(){
         generateFieldLines();
-        while (solveFieldLines() || deleteFieldLines());
+        //while (solveFieldLines() || deleteFieldLines());
+        boolean changeFlag = false;
+        do {
+            changeFlag = false;
+            changeFlag |= solveFieldLines(true);
+            changeFlag |= deleteFieldLines(false);
+            changeFlag |= solveFieldLines(false);
+            changeFlag |= deleteFieldLines(true);
+        } while (changeFlag);
 
         return checkFilled() && checkSolved();
     }

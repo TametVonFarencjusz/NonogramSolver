@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="NonogramBoardView">
-        <attr name="lineColor" format="color"/>
+        <attr name="mainLineColor" format="color"/>
         <attr name="boardColor" format="color"/>
         <attr name="boardColor2" format="color"/>
         <attr name="numberColor" format="color"/>
         <attr name="fieldFilledColor" format="color"/>
         <attr name="fieldFilledNewColor" format="color"/>
-        <attr name="fieldXColor" format="color"/>
-        <attr name="XColor" format="color"/>
+        <attr name="fieldEmptyColor" format="color"/>
+        <attr name="fieldEmptyNewColor" format="color"/>
+        <attr name="fieldUnknownColor" format="color"/>
+        <attr name="stepLineColor" format="color"/>
         <attr name="customizable" format="boolean"/>
     </declare-styleable>
 </resources>
