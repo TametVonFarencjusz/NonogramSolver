@@ -6,16 +6,26 @@
     android:layout_height="match_parent"
     tools:context=".PreSolverActivity">
 
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="277dp"
-        android:layout_height="271dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+    <com.example.solver.NonogramBoardView
+        android:id="@+id/nonogramBoard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.2"
-        app:srcCompat="@drawable/ic_launcher_background" />
+        app:customizable="true"
+
+        app:mainLineColor="#000000"
+        app:boardColor="#ABABAB"
+        app:boardColor2="#FFFFFF"
+        app:numberColor="#000000"
+
+        app:fieldFilledColor="#000000"
+        app:fieldFilledNewColor="#FFFF00"
+        app:fieldEmptyNewColor="#991111"
+        app:fieldEmptyColor="#FFFFFF"
+        app:fieldUnknownColor="#999999"
+        app:stepLineColor="#00FF00"/>
 
     <Button
         android:id="@+id/back"
@@ -24,28 +34,64 @@
         android:layout_marginBottom="50dp"
         android:text="@string/cancel"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/scan"
-        app:layout_constraintTop_toBottomOf="@+id/scan" />
+        app:layout_constraintStart_toStartOf="@+id/next"
+        app:layout_constraintTop_toBottomOf="@+id/next" />
 
     <Button
         android:id="@+id/scan"
+        android:layout_width="150dp"
+        android:layout_height="50dp"
+        android:layout_marginBottom="50dp"
+        android:text="@string/scan_again"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/next"
+        app:layout_constraintTop_toBottomOf="@+id/next" />
+
+    <Button
+        android:id="@+id/next"
         android:layout_width="350dp"
         android:layout_height="50dp"
-        android:text="@string/scan_again"
+        android:text="@string/next"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imageView"
+        app:layout_constraintTop_toBottomOf="@+id/nonogramBoard"
         app:layout_constraintVertical_bias="0.6" />
 
-    <Button
-        android:id="@+id/next"
-        android:layout_width="150dp"
-        android:layout_height="50dp"
-        android:layout_marginBottom="50dp"
-        android:text="@string/next"
-        app:layout_constraintBottom_toBottomOf="parent"
+   <!-- <Button
+        android:id="@+id/edit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/edit"
+        app:layout_constraintBottom_toTopOf="@+id/scan"
         app:layout_constraintEnd_toEndOf="@+id/scan"
-        app:layout_constraintTop_toBottomOf="@+id/scan" />
+        app:layout_constraintTop_toBottomOf="@+id/nonogramBoard"
+        app:layout_constraintVertical_bias="0.1"/>-->
+
+
+
+    <Button
+        android:id="@+id/remove"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/remove"
+        app:layout_constraintBottom_toTopOf="@+id/next"
+        app:layout_constraintStart_toStartOf="@+id/next"
+        app:layout_constraintTop_toBottomOf="@+id/nonogramBoard"
+        app:layout_constraintVertical_bias="0.4" />
+
+    <EditText
+        android:id="@+id/edit"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:inputType="numberSigned"
+        android:textAlignment="center"
+        app:layout_constraintBottom_toTopOf="@+id/next"
+        app:layout_constraintEnd_toEndOf="@+id/next"
+        app:layout_constraintTop_toBottomOf="@+id/nonogramBoard"
+        app:layout_constraintVertical_bias="0.4" />
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

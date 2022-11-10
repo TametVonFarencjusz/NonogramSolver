@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import solver.Field;
 import solver.NonogramBoard;
 
 public class Var {
@@ -15,12 +14,38 @@ public class Var {
         return nonogramBoard.Height();
     }
 
-    public static List<Integer>[] hor = new List[10];
-    public static List<Integer>[] ver = new List[10];
-    static NonogramBoard nonogramBoard;
+    public static int width;
+    public static int height;
 
-    static boolean Scanner = false;
+    public static List<Integer>[] hor;
+    public static List<Integer>[] ver;
+    public static NonogramBoard nonogramBoard;
+
+    public static boolean listen = false;
+
+    //static boolean Scanner = false;
     static Random rand = new Random();
+
+    static void removeZerosInNums(){
+        List zeroList = new ArrayList();
+        zeroList.add(0);
+        for (int i = 0; i < hor.length; i++) {
+            if (hor[i].size() > 1) {
+                hor[i].removeAll(zeroList);
+            }
+            if (hor[i].size() == 0){
+                hor[i].add(0);
+            }
+        }
+        for (int i = 0; i < ver.length; i++) {
+            if (ver[i].size() > 1) {
+                ver[i].removeAll(zeroList);
+            }
+            if (ver[i].size() == 0){
+                ver[i].add(0);
+            }
+        }
+    }
 
     static ArrayList<Integer> randomIntList(int len, int max){
         ArrayList<Integer> arr = new ArrayList();
@@ -37,8 +62,10 @@ public class Var {
         }
         return arr;
     }
-
     static void fillNonogram(){
+        hor = new List[10];
+        ver = new List[10];
+
         for (int i = 0; i < 10; i++){
             hor[i] = new ArrayList<>();
             ver[i] = new ArrayList<>();
@@ -64,6 +91,5 @@ public class Var {
         ver[7].add(1); ver[7].add(1); ver[7].add(1);
         ver[8].add(2); ver[8].add(1);
         ver[9].add(1); ver[9].add(2);
-
     }
 }

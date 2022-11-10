@@ -40,7 +40,7 @@ public class SolverActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 i++;
-                if (i >= solver.steps.size()){
+                if (i >= solver.steps.size()) {
                     Step.clearingStep(Var.nonogramBoard);
                     i = solver.steps.size();
                     nonoView.clearStepLine();
@@ -48,6 +48,7 @@ public class SolverActivity extends AppCompatActivity {
                     Step.nextStep(Var.nonogramBoard, solver.steps.get(i));
                     nonoView.setStepLine(solver.steps.get(i));
                 }
+                buttonEnable();
                 nonoView.invalidate();
             }
         });
@@ -57,14 +58,15 @@ public class SolverActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 i--;
-                if (i <= -1){
+                if (i <= -1) {
                     Var.nonogramBoard.clear();
                     i = -1;
                     nonoView.clearStepLine();
-                } else{
+                } else {
                     Step.prevStep(Var.nonogramBoard, solver.steps.get(i));
                     nonoView.setStepLine(solver.steps.get(i));
                 }
+                buttonEnable();
                 nonoView.invalidate();
             }
         });
@@ -76,6 +78,7 @@ public class SolverActivity extends AppCompatActivity {
                 Var.nonogramBoard.copy(solver.nonogram);
                 i = solver.steps.size();
                 nonoView.clearStepLine();
+                buttonEnable();
                 nonoView.invalidate();
             }
         });
@@ -87,8 +90,30 @@ public class SolverActivity extends AppCompatActivity {
                 Var.nonogramBoard.clear();
                 i = -1;
                 nonoView.clearStepLine();
+                buttonEnable();
                 nonoView.invalidate();
             }
         });
+    }
+
+    private void buttonEnable(){
+        Button btnBegin = (Button) findViewById(R.id.begin);
+        Button btnSolve = (Button) findViewById(R.id.solve);
+        Button btnPrev = (Button) findViewById(R.id.prev_step);
+        Button btnNext = (Button) findViewById(R.id.next_step);
+        if (i == -1){
+            btnPrev.setEnabled(false);
+            btnBegin.setEnabled(false);
+        } else{
+            btnPrev.setEnabled(true);
+            btnBegin.setEnabled(true);
+        }
+        if (i == solver.steps.size()){
+            btnNext.setEnabled(false);
+            btnSolve.setEnabled(false);
+        } else {
+            btnNext.setEnabled(true);
+            btnSolve.setEnabled(true);
+        }
     }
 }

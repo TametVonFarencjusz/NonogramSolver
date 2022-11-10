@@ -47,4 +47,20 @@ public class NonogramBoard extends Board{
         }
         return str;
     }
+
+    public int longestHorizontalNumbers(){
+        int max = 0;
+        for (List list : hor_numbers) {
+            max = Math.max(max, list.size());
+        }
+        return max;
+    }
+
+    public int longestVerticalNumbers(){
+        int max = 0;
+        for (List list : ver_numbers) {
+            max = Math.max(max, list.size());
+        }
+        return max;
+    }
 }

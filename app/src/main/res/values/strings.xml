@@ -10,11 +10,16 @@
     <string name="button">Button</string>
     <string name="title">NONOGRAM SOLVER</string>
     <string name="cancel">Cancel</string>
-    <string name="scan_again">Scan again</string>
+    <string name="scan_again">Rescan</string>
     <string name="from_file">From File</string>
     <string name="scan">Scan</string>
     <string name="symbol_next"><![CDATA[>]]></string>
     <string name="symbol_prev"><![CDATA[<]]></string>
     <string name="symbol_skip"><![CDATA[>>>]]></string>
     <string name="symbol_begin"><![CDATA[<<<]]></string>
+    <string name="remove_slot">Remove Slot</string>
+    <string name="add_slot">Add Slot</string>
+    <string name="remove_zeros">Remove Zeros</string>
+    <string name="edit">Edit</string>
+    <string name="remove">Remove</string>
 </resources>

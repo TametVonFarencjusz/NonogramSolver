@@ -41,9 +41,9 @@ public class PreCameraActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 try{
-                    //Var.Width = Integer.parseInt(String.valueOf(widthET.getText()));
-                    //Var.Height = Integer.parseInt(String.valueOf(heightET.getText()));
-                    //if (Var.Width <= 0 || Var.Height <= 0) throw new Exception("0");
+                    Var.width = Integer.parseInt(String.valueOf(widthET.getText()));
+                    Var.height = Integer.parseInt(String.valueOf(heightET.getText()));
+                    if (Var.width <= 0 || Var.height <= 0) throw new Exception("0");
 
                     //Toast.makeText(PreCameraActivity.this, "Height: " + heightET.getText(), Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(PreCameraActivity.this, ScanCameraActivity.class);
