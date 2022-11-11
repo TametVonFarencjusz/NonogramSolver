@@ -92,6 +92,7 @@ public class PreSolverActivity extends AppCompatActivity {
             public void onClick(View view) {
                 nonoView.removeSelectedNum();
                 nonoView.rebuildNUMMAX();
+                change();
                 nonoView.invalidate();
             }
         });

@@ -154,6 +154,46 @@ public class Solver {
         }
         return deleteFlag;
     }
+    private static boolean removeLinesSymmetryLine(List<Field[]> list, int len) {
+        //System.out.println("ELO");
+        //Check if fieldLine has some fields Filled
+        //int test = list.size();
+        //System.out.println("list: " + list.size());
+
+        boolean removeFlag = false;
+        for (int i = list.size() - 1; i >= 0; i--){
+            //System.out.println("ELO");
+            Field[] line = list.get(i);
+            for (int j = 0; j < len/2; j++){
+                //System.out.println("F1: " + line[j].type + " F2: " + line[len-j-1].type);
+                if (line[j].type != line[len-j-1].type){
+                    //System.out.println("HERE");
+                    list.remove(i);
+                    removeFlag = true;
+                    break;
+                }
+            }
+        }
+        //System.out.println("TEST: " + test + " vs " + list.size());
+        return removeFlag;
+    }
+
+    private boolean removeFieldLinesSymmetryLine(boolean horizontal){
+        //System.out.println("deleteFieldLines");
+        boolean removeFlag = false;
+        if (horizontal){
+            //System.out.println("Horizontal");
+            for (int i = 0; i < nonogram.Height(); i++){
+                removeFlag |= removeLinesSymmetryLine(hor_lines[i], nonogram.Width());
+            }
+        } else {
+            //System.out.println("Vertical");
+            for (int i = 0; i < nonogram.Width(); i++) {
+                removeFlag |= removeLinesSymmetryLine(ver_lines[i], nonogram.Height());
+            }
+        }
+        return removeFlag;
+    }
     private static int[] solveLines(List<Field[]> list, int len) {
         int[] sum = new int[len];
         for (int i = 0; i < len; i++){
@@ -331,6 +371,7 @@ public class Solver {
 
     public boolean solveLR(){
         generateFieldLines();
+        if (checkRemoveSymmetry()) System.out.println("SYMMETRY");
         //while (solveFieldLines() || deleteFieldLines());
         boolean changeFlag = false;
         do {
@@ -342,6 +383,55 @@ public class Solver {
         } while (changeFlag);
 
         return checkFilled() && checkSolved();
+    }
+
+    public static boolean checkSymmetryLine(List[] nums, List[] nums2){
+        for (int i = 0; i < nums.length; i++){
+            //System.out.println("Size1: " + nums[i].size() + " Size2: " + nums[nums.length-i-1].size());
+            if (nums[i].size() != nums[nums.length-i-1].size()) return false;
+            for (int j = 0; j < nums[i].size(); j++){
+                //System.out.println("Num1: " + nums[i].get(j) + " Num2: " + nums[nums.length-i-1]);
+                if (nums[i].get(j) != nums[nums.length-i-1].get(j)) return false;
+            }
+        }
+
+        for (List list : nums2) {
+            //System.out.println("Size1: " + nums[i].size() + " Size2: " + nums[nums.length-i-1].size());
+            for (int j = 0; j < list.size(); j++) {
+                //System.out.println("Num1: " + nums[i].get(j) + " Num2: " + nums[nums.length-i-1]);
+                if (list.get(j) != list.get(list.size() - j - 1)) return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean checkSymmetryDiagonal(List[] horizontal, List[] vertical){
+        if (horizontal.length != vertical.length) return false;
+        for (int i = 0; i < horizontal.length; i++){
+            //System.out.println("Size1: " + nums[i].size() + " Size2: " + nums[nums.length-i-1].size());
+            if (horizontal[i].size() != vertical[i].size()) return false;
+            for (int j = 0; j < horizontal[i].size(); j++){
+                //System.out.println("Num1: " + nums[i].get(j) + " Num2: " + nums[nums.length-i-1]);
+                if (horizontal[i].get(j) != vertical[i].get(j)) return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean checkRemoveSymmetry(){
+        boolean flag = false;
+        //UP-DOWN SYMMETRY
+        if (checkSymmetryLine(nonogram.hor_numbers, nonogram.ver_numbers)){
+            flag |= removeFieldLinesSymmetryLine(true);
+            System.out.println("UP-DOWN SYMMETRY");
+        }
+        //LEFT-RIGHT SYMMETRY
+        if (checkSymmetryLine(nonogram.ver_numbers, nonogram.hor_numbers)){
+            flag |= removeFieldLinesSymmetryLine(false);
+            System.out.println("LEFT-RIGHT SYMMETRY");
+        }
+        //flag |=             checkSymmetryDiagonal(nonogram.hor_numbers, nonogram.ver_numbers);;
+        return flag;
     }
 
     public static void main(String[] args) throws FileNotFoundException {
@@ -356,7 +446,7 @@ public class Solver {
                 System.out.println(Helper.string(fl));
             }
         } else {
-            NonogramBoard board = FromFile.GetBoard("C:\\Users\\szymo\\OneDrive\\Pulpit\\Solver\\Solver\\Board7.txt");
+            NonogramBoard board = FromFile.GetBoard("C:\\Users\\szymo\\OneDrive\\Pulpit\\Solver\\Solver\\Board10.txt");
             //board.board[0][1].type = Field.FIELD_NEW;
             System.out.println(board);
             System.out.println("ver_numbers " + board.ver_numbers.length);
