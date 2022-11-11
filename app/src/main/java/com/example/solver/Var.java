@@ -62,6 +62,22 @@ public class Var {
         }
         return arr;
     }
+
+    static void blankNonogram(){
+        hor = new List[height];
+        ver = new List[width];
+
+        for (int i = 0; i < height; i++){
+            hor[i] = new ArrayList<>();
+            hor[i].add(0);
+        }
+        for (int i = 0; i < width; i++){
+            ver[i] = new ArrayList<>();
+            ver[i].add(0);
+        }
+        nonogramBoard = new NonogramBoard(hor, ver);
+    }
+
     static void fillNonogram(){
         hor = new List[10];
         ver = new List[10];
@@ -91,5 +107,7 @@ public class Var {
         ver[7].add(1); ver[7].add(1); ver[7].add(1);
         ver[8].add(2); ver[8].add(1);
         ver[9].add(1); ver[9].add(2);
+
+        nonogramBoard = new NonogramBoard(hor, ver);
     }
 }

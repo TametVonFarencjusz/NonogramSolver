@@ -86,24 +86,6 @@ public class PreSolverActivity extends AppCompatActivity {
             }
         });
 
-        /*Button btnEdit = (Button) findViewById(R.id.edit);
-        btnEdit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (nonoView.isNumSelected()){
-                    int line = nonoView.selectedLine();
-                    int pos = nonoView.selectedLinePosition();
-                    Var.setNumInNums(nonoView.isNumHorizontal() ? Var.hor : Var.ver, Var.rand.nextInt(10), line, pos, nonoView.NUMMAX);
-                    if ((nonoView.isNumHorizontal() ? Var.hor : Var.ver)[line].size() >= nonoView.NUMMAX) {
-                        nonoView.NUMMAX++;
-                        nonoView.selectedNumX++;
-                        nonoView.selectedNumY++;
-                    }
-                }
-                nonoView.invalidate();
-            }
-        });*/
-
         Button btnRemoveZeros = (Button) findViewById(R.id.remove);
         btnRemoveZeros.setOnClickListener(new View.OnClickListener() {
             @Override

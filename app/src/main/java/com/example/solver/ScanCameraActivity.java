@@ -67,9 +67,8 @@ public class ScanCameraActivity extends CameraActivity {
         btnNext.setOnClickListener(view -> {
             Intent intent = new Intent(ScanCameraActivity.this, PreSolverActivity.class);
             //Nonogram
-            Var.fillNonogram();
-            Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
-            //
+            Var.blankNonogram();
+
             startActivity(intent);
             finish();
         });

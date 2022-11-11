@@ -8,6 +8,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import solver.NonogramBoard;
+import solver.Solver;
+
 public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,8 +34,6 @@ public class MainActivity extends AppCompatActivity {
         btnFile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                //Toast.makeText(MainActivity.this, "Clicked", Toast.LENGTH_SHORT).show();
-
                 Intent intent = new Intent(MainActivity.this, FromFileActivity.class);
                 startActivity(intent);
             }
@@ -41,9 +42,10 @@ public class MainActivity extends AppCompatActivity {
         btnDebug.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Toast.makeText(MainActivity.this, "DEBUG", Toast.LENGTH_SHORT).show();
+                //Toast.makeText(MainActivity.this, "DEBUG", Toast.LENGTH_SHORT).show();
+                Var.fillNonogram();
 
-                Intent intent = new Intent(MainActivity.this, DebugActivity.class);
+                Intent intent = new Intent(MainActivity.this, SolverActivity.class);
                 startActivity(intent);
             }
         });

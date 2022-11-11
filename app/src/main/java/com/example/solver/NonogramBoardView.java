@@ -348,8 +348,9 @@ public class NonogramBoardView extends View {
             int line = selectedLine();
             int pos = selectedLinePosition();
             List<Integer>[] nums = isNumHorizontal() ? Var.hor : Var.ver;
-            nums[line].remove(pos - (NUMMAX - nums[line].size()));
-
+            if (pos - (NUMMAX - nums[line].size()) < nums[line].size()) {
+                nums[line].remove(pos - (NUMMAX - nums[line].size()));
+            }
             deselect();
         }
     }
