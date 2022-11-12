@@ -37,7 +37,7 @@ public class NonogramBoardView extends View {
     private final int stepLineColor;
 
     private final boolean customizable;
-    private final boolean debug = true;
+    private final boolean debug = false;
 
     private final Paint MainLinePaint = new Paint();
     private final Paint StepLinePaint = new Paint();
@@ -119,7 +119,7 @@ public class NonogramBoardView extends View {
         fieldSide = Math.min(this.getWidth(), this.getHeight()) / Math.max(Var.Height() + NUMMAX, Var.Width() + NUMMAX);
 
         setDefault();
-        drawDebug(canvas);
+        if (debug) drawDebug(canvas);
         drawBackground(canvas);
 
         if (customizable) drawSelected(canvas);

@@ -25,40 +25,24 @@ public class Var {
     static Random rand = new Random();
 
     static void removeZerosInNums() {
-        List zeroList = new ArrayList();
+        List<Integer> zeroList = new ArrayList<>();
         zeroList.add(0);
-        for (int i = 0; i < hor.length; i++) {
-            if (hor[i].size() > 1) {
-                hor[i].removeAll(zeroList);
+        for (List<Integer> integers : hor) {
+            if (integers.size() > 1) {
+                integers.removeAll(zeroList);
             }
-            if (hor[i].size() == 0) {
-                hor[i].add(0);
-            }
-        }
-        for (int i = 0; i < ver.length; i++) {
-            if (ver[i].size() > 1) {
-                ver[i].removeAll(zeroList);
-            }
-            if (ver[i].size() == 0) {
-                ver[i].add(0);
+            if (integers.size() == 0) {
+                integers.add(0);
             }
         }
-    }
-
-    static ArrayList<Integer> randomIntList(int len, int max) {
-        ArrayList<Integer> arr = new ArrayList();
-        for (int i = 0; i < len; i++) {
-            arr.add(rand.nextInt(max) + 1);
+        for (List<Integer> integers : ver) {
+            if (integers.size() > 1) {
+                integers.removeAll(zeroList);
+            }
+            if (integers.size() == 0) {
+                integers.add(0);
+            }
         }
-        return arr;
-    }
-
-    static ArrayList<ArrayList<Integer>> randomIntListList(int len, int len2, int max) {
-        ArrayList<ArrayList<Integer>> arr = new ArrayList<ArrayList<Integer>>();
-        for (int i = 0; i < len; i++) {
-            arr.add(randomIntList(rand.nextInt(len2) + 1, max));
-        }
-        return arr;
     }
 
     static void blankNonogram() {

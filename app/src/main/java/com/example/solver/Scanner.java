@@ -8,10 +8,6 @@ import org.opencv.core.Scalar;
 import org.opencv.imgproc.Imgproc;
 
 public class Scanner {
-    public static void ScanForNonogram(Mat frame) {
-
-    }
-
     public static Mat GetFinalFrame(CameraBridgeViewBase.CvCameraViewFrame inputFrame) {
         Mat mat_rgba = inputFrame.rgba();
         Mat mat_gray = inputFrame.gray();

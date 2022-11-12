@@ -28,6 +28,7 @@ public class PreSolverActivity extends AppCompatActivity {
         setupNonogramView();
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private void setupNonogramView() {
         NonogramBoardView nonoView = findViewById(R.id.nonogramBoard);
         nonoView.NUMMAX += 1;
@@ -36,8 +37,6 @@ public class PreSolverActivity extends AppCompatActivity {
             view.onTouchEvent(motionEvent);
             setEditText("");
             setRemoveButton(!nonoView.getSelectedNum().isEmpty());
-            //toast = Toast.makeText(PreSolverActivity.this, "NUM: " + nonoView.getSelectedNum(), Toast.LENGTH_SHORT);
-            //toast.show();
             return true;
         });
 
@@ -60,7 +59,7 @@ public class PreSolverActivity extends AppCompatActivity {
                     toast = Toast.makeText(PreSolverActivity.this, "Nonogram is invalid", Toast.LENGTH_SHORT);
                     toast.show();
                 } else {
-                    btnNext.setText("Next");
+                    btnNext.setText(R.string.next);
                     change = false;
                 }
                 nonoView.deselect();
@@ -135,7 +134,7 @@ public class PreSolverActivity extends AppCompatActivity {
     public void change() {
         change = true;
         Button btnNext = findViewById(R.id.next);
-        btnNext.setText("Check");
+        btnNext.setText(R.string.check);
     }
 
     public void setRemoveButton(boolean active) {

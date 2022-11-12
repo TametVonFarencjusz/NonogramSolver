@@ -2,14 +2,10 @@ package com.example.solver;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import solver.NonogramBoard;
-import solver.Solver;
 
 public class MainActivity extends AppCompatActivity {
     @Override
@@ -20,34 +16,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupButton() {
-        Button btn = (Button) findViewById(R.id.scan);
-        btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                //Toast.makeText(MainActivity.this, "Clicked", Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(MainActivity.this, PreCameraActivity.class);
-                startActivity(intent);
-            }
+        Button btn = findViewById(R.id.scan);
+        btn.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, PreCameraActivity.class);
+            startActivity(intent);
         });
-        Button btnFile = (Button) findViewById(R.id.files);
-        btnFile.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(MainActivity.this, FromFileActivity.class);
-                startActivity(intent);
-            }
+        Button btnFile = findViewById(R.id.files);
+        btnFile.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, FromFileActivity.class);
+            startActivity(intent);
         });
-        Button btnDebug = (Button) findViewById(R.id.debug);
-        btnDebug.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                //Toast.makeText(MainActivity.this, "DEBUG", Toast.LENGTH_SHORT).show();
-                Var.fillNonogram();
-
-                Intent intent = new Intent(MainActivity.this, SolverActivity.class);
-                startActivity(intent);
-            }
+        Button btnDebug = findViewById(R.id.debug);
+        btnDebug.setOnClickListener(view -> {
+            Var.fillNonogram();
+            Intent intent = new Intent(MainActivity.this, SolverActivity.class);
+            startActivity(intent);
         });
     }
 }

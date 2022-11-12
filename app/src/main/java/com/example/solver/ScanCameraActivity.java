@@ -13,15 +13,9 @@ import org.opencv.android.CameraBridgeViewBase;
 import org.opencv.android.LoaderCallbackInterface;
 import org.opencv.android.OpenCVLoader;
 import org.opencv.core.Mat;
-import org.opencv.core.MatOfPoint;
-import org.opencv.core.Point;
-import org.opencv.core.Scalar;
-import org.opencv.imgproc.Imgproc;
 
 import java.util.Collections;
 import java.util.List;
-
-import solver.NonogramBoard;
 
 public class ScanCameraActivity extends CameraActivity {
     private CameraBridgeViewBase mOpenCvCameraView;
@@ -47,23 +41,21 @@ public class ScanCameraActivity extends CameraActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        //setContentView(R.layout.activity_second);
         setContentView(R.layout.activity_scan_camera);
 
-        mOpenCvCameraView = (CameraBridgeViewBase) findViewById(R.id.camera_view);
+        mOpenCvCameraView = findViewById(R.id.camera_view);
         mOpenCvCameraView.setVisibility(SurfaceView.VISIBLE);
         mOpenCvCameraView.setCvCameraViewListener(cvCameraViewListener);
         mOpenCvCameraView.setMaxFrameSize(720, 480);
-        //mOpenCvCameraView.setCameraIndex(1);      //Change camera
 
         setupButton();
     }
 
     private void setupButton() {
-        Button btnBack = (Button) findViewById(R.id.back);
+        Button btnBack = findViewById(R.id.back);
         btnBack.setOnClickListener(view -> finish());
 
-        Button btnNext = (Button) findViewById(R.id.temp);
+        Button btnNext = findViewById(R.id.temp);
         btnNext.setOnClickListener(view -> {
             Intent intent = new Intent(ScanCameraActivity.this, PreSolverActivity.class);
             //Nonogram
