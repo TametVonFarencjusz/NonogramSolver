@@ -28,8 +28,7 @@ public class MainActivity extends AppCompatActivity {
         });
         Button btnDebug = findViewById(R.id.debug);
         btnDebug.setOnClickListener(view -> {
-            Var.fillNonogram();
-            Intent intent = new Intent(MainActivity.this, SolverActivity.class);
+            Intent intent = new Intent(MainActivity.this, DebugActivity.class);
             startActivity(intent);
         });
     }
