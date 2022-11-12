@@ -3,6 +3,7 @@ package solver;
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
 public class Solver {
@@ -327,7 +328,7 @@ public class Solver {
             for (int i = 0; i < nono.hor_numbers.length; i++) {
                 if (nono.hor_numbers[i].size() != nonogram.hor_numbers[i].size()) return false;
                 for (int j = 0; j < nono.hor_numbers[i].size(); j++) {
-                    if (nono.hor_numbers[i].get(j) != nonogram.hor_numbers[i].get(j)) return false;
+                    if (!Objects.equals(nono.hor_numbers[i].get(j), nonogram.hor_numbers[i].get(j))) return false;
                 }
             }
 
@@ -335,7 +336,7 @@ public class Solver {
             for (int i = 0; i < nono.ver_numbers.length; i++) {
                 if (nono.ver_numbers[i].size() != nonogram.ver_numbers[i].size()) return false;
                 for (int j = 0; j < nono.ver_numbers[i].size(); j++) {
-                    if (nono.ver_numbers[i].get(j) != nonogram.ver_numbers[i].get(j)) return false;
+                    if (!Objects.equals(nono.ver_numbers[i].get(j), nonogram.ver_numbers[i].get(j))) return false;
                 }
             }
         } catch (IndexOutOfBoundsException e) {
@@ -403,10 +404,9 @@ public class Solver {
         generateFieldLines();
         if (symmetry) checkRemoveSymmetry();
         //while (solveFieldLines() || deleteFieldLines());
-        boolean changeFlag = false;
+        boolean changeFlag;
         do {
-            changeFlag = false;
-            changeFlag |= solveFieldLines(true);
+            changeFlag = solveFieldLines(true);
             changeFlag |= deleteFieldLines(false);
             changeFlag |= solveFieldLines(false);
             changeFlag |= deleteFieldLines(true);

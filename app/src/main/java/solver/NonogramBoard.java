@@ -1,5 +1,7 @@
 package solver;
 
+import androidx.annotation.NonNull;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +31,7 @@ public class NonogramBoard extends Board {
         }
     }
 
+    @NonNull
     @Override
     public String toString() {
         int HorMaxLength = 0;
@@ -39,32 +42,32 @@ public class NonogramBoard extends Board {
         for (List<Integer> nums : ver_numbers) {
             VerMaxLength = Math.max(VerMaxLength, Helper.StringLength(nums));
         }
-        String str = new String();
+        StringBuilder str = new StringBuilder();
         //Vertical Numbers
         String[] stringArrayVer = Helper.toStringArray(ver_numbers, VerMaxLength);
         for (int i = 0; i < VerMaxLength; i++) {
-            str += Helper.spaces(HorMaxLength + 1);
+            str.append(Helper.spaces(HorMaxLength + 1));
             for (int j = 0; j < Width(); j++) {
-                str += stringArrayVer[j].charAt(i);
+                str.append(stringArrayVer[j].charAt(i));
             }
-            str += "\n";
+            str.append("\n");
         }
         //Top Border
-        str += Helper.spaces(HorMaxLength);
+        str.append(Helper.spaces(HorMaxLength));
         for (int i = 0; i < Width() + 1; i++) {
-            str += "-";
+            str.append("-");
         }
-        str += "\n";
+        str.append("\n");
         //Horizontal Numbers + Board
         String[] stringArrayHor = Helper.toStringArray(hor_numbers, HorMaxLength);
         for (int j = 0; j < Height(); j++) {
-            str += stringArrayHor[j] + "|";
+            str.append(stringArrayHor[j]).append("|");
             for (int i = 0; i < Width(); i++) {
-                str += board[i][j];
+                str.append(board[i][j]);
             }
-            str += "\n";
+            str.append("\n");
         }
-        return str;
+        return str.toString();
     }
 
     public int longestHorizontalNumbers() {
@@ -92,7 +95,7 @@ public class NonogramBoard extends Board {
         //Generate Vertical Numbers
         for (int i = 0; i < width; i++) {
             int counter = 0;
-            ver_num[i] = new ArrayList<Integer>();
+            ver_num[i] = new ArrayList<>();
             for (int j = 0; j < height; j++) {
                 if (board.board[i][j].type == Field.FILLED) {
                     counter++;
@@ -105,7 +108,7 @@ public class NonogramBoard extends Board {
             }
             if (counter > 0) {
                 ver_num[i].add(counter);
-                counter = 0;
+                //counter = 0;
             } else if (ver_num[i].isEmpty()) {
                 ver_num[i].add(0);
             }
@@ -113,7 +116,7 @@ public class NonogramBoard extends Board {
         //Generate Horizontal Numbers
         for (int j = 0; j < height; j++) {
             int counter = 0;
-            hor_num[j] = new ArrayList<Integer>();
+            hor_num[j] = new ArrayList<>();
             for (int i = 0; i < width; i++) {
                 if (board.board[i][j].type == Field.FILLED) {
                     counter++;
@@ -126,7 +129,7 @@ public class NonogramBoard extends Board {
             }
             if (counter > 0) {
                 hor_num[j].add(counter);
-                counter = 0;
+                //counter = 0;
             } else if (hor_num[j].isEmpty()) {
                 hor_num[j].add(0);
             }

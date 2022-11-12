@@ -1,7 +1,6 @@
 package solver;
 
-import java.util.HashMap;
-import java.util.Map;
+import androidx.annotation.NonNull;
 
 public class Field {
     public int type;
@@ -18,6 +17,7 @@ public class Field {
         type = field.type;
     }
 
+    @NonNull
     @Override
     public String toString() {
         return type == EMPTY ? " " : type == EMPTY_NEW ? "#" : Integer.toString(type);

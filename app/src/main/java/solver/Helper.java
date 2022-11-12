@@ -18,12 +18,11 @@ public class Helper {
 
     public static String spaces(int a) {
         if (a <= 0) return "";
-        String str = "";
-        ;
+        StringBuilder str = new StringBuilder();
         for (int i = 0; i < a; i++) {
-            str += " ";
+            str.append(" ");
         }
-        return str;
+        return str.toString();
     }
 
     public static String[] toStringArray(List<Integer>[] arr, int max) {
@@ -46,14 +45,6 @@ public class Helper {
         StringBuilder str = new StringBuilder();
         for (Field f : line) {
             str.append(f.type == Field.FILLED ? "X" : f.type == Field.UNKNOW ? "?" : f.type == Field.EMPTY ? "-" : f.type == Field.FILLED_NEW ? "x" : "_");
-        }
-        return str.toString();
-    }
-
-    public static String string2(boolean[] line) {
-        StringBuilder str = new StringBuilder();
-        for (Boolean f : line) {
-            str.append(f ? "1" : "0");
         }
         return str.toString();
     }

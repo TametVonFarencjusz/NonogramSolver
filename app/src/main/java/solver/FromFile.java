@@ -10,7 +10,7 @@ public class FromFile {
     public static void main(String[] args) {
         try {
             NonogramBoard board = FromFile.GetBoard("C:\\Users\\szymo\\OneDrive\\Pulpit\\Solver\\Solver\\Board2.txt");
-            System.out.println(board.toString());
+            System.out.println(board);
         } catch (FileNotFoundException e) {
             System.out.println("Board not found");
         }
@@ -29,16 +29,16 @@ public class FromFile {
         for (int i = 0; i < VerNums.length; i++) {
             List<Integer> list = new ArrayList<>();
             String[] nums = VerNums[i].split(",");
-            for (int j = 0; j < nums.length; j++) {
-                list.add(Integer.parseInt(nums[j]));
+            for (String num : nums) {
+                list.add(Integer.parseInt(num));
             }
             VerList[i] = list;
         }
         for (int i = 0; i < HorNums.length; i++) {
             List<Integer> list = new ArrayList<>();
             String[] nums = HorNums[i].split(",");
-            for (int j = 0; j < nums.length; j++) {
-                list.add(Integer.parseInt(nums[j]));
+            for (String num : nums) {
+                list.add(Integer.parseInt(num));
             }
             HorList[i] = list;
         }

@@ -1,8 +1,5 @@
 package solver;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Board {
     public Field[][] board;
 
