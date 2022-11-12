@@ -181,7 +181,7 @@ public class Solver {
     private boolean removeFieldLinesSymmetryLine(boolean horizontal){
         //System.out.println("deleteFieldLines");
         boolean removeFlag = false;
-        if (horizontal){
+        if (!horizontal){
             //System.out.println("Horizontal");
             for (int i = 0; i < nonogram.Height(); i++){
                 removeFlag |= removeLinesSymmetryLine(hor_lines[i], nonogram.Width());
