@@ -96,19 +96,19 @@ public class SolverActivity extends AppCompatActivity {
         });
     }
 
-    private void buttonEnable(){
+    private void buttonEnable() {
         Button btnBegin = (Button) findViewById(R.id.begin);
         Button btnSolve = (Button) findViewById(R.id.solve);
         Button btnPrev = (Button) findViewById(R.id.prev_step);
         Button btnNext = (Button) findViewById(R.id.next_step);
-        if (i == -1){
+        if (i == -1) {
             btnPrev.setEnabled(false);
             btnBegin.setEnabled(false);
-        } else{
+        } else {
             btnPrev.setEnabled(true);
             btnBegin.setEnabled(true);
         }
-        if (i == solver.steps.size()){
+        if (i == solver.steps.size()) {
             btnNext.setEnabled(false);
             btnSolve.setEnabled(false);
         } else {

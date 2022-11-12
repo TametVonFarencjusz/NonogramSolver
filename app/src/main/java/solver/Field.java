@@ -5,16 +5,20 @@ import java.util.Map;
 
 public class Field {
     public int type;
-    public Field(){
+
+    public Field() {
         type = UNKNOW;
     }
-    public Field(int t){
+
+    public Field(int t) {
         type = t;
     }
+
     @Override
-    public String toString(){
+    public String toString() {
         return type == EMPTY ? " " : type == EMPTY_NEW ? "#" : Integer.toString(type);
     }
+
     public static final int UNKNOW = 0;
     public static final int FILLED = 1;
     public static final int EMPTY = -1;

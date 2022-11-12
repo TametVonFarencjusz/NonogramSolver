@@ -351,7 +351,7 @@ public class NonogramBoardView extends View {
         String str;
         try {
             str = nums[line].get(pos - (NUMMAX - nums[line].size())).toString();
-        } catch (Exception e){
+        } catch (Exception e) {
             str = "";
         }
         return str;

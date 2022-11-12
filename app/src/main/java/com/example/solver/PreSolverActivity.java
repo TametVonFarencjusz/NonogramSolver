@@ -51,12 +51,12 @@ public class PreSolverActivity extends AppCompatActivity {
 
         Button btnNext = findViewById(R.id.next);
         btnNext.setOnClickListener(view -> {
-            if (change){
+            if (change) {
                 Var.removeZerosInNums();
                 nonoView.rebuildNUMMAX();
                 nonoView.invalidate();
                 Solver solver = new Solver(new NonogramBoard(Var.hor, Var.ver));
-                if (solver.checkFirstErrors()){
+                if (solver.checkFirstErrors()) {
                     toast = Toast.makeText(PreSolverActivity.this, "Nonogram is invalid", Toast.LENGTH_SHORT);
                     toast.show();
                 } else {
@@ -115,28 +115,30 @@ public class PreSolverActivity extends AppCompatActivity {
         });
     }
 
-    public void setEditText(String num){
+    public void setEditText(String num) {
         EditText editText = findViewById(R.id.edit);
         editText.setText(num);
         //editText.requestFocus();
     }
-    public int getEditText(){
+
+    public int getEditText() {
         EditText editText = findViewById(R.id.edit);
         int i;
         try {
             i = Integer.parseInt(String.valueOf(editText.getText()));
+        } catch (Exception ignored) {
+            i = 0;
         }
-        catch (Exception ignored){i = 0;}
         return i;
     }
 
-    public void change(){
+    public void change() {
         change = true;
         Button btnNext = findViewById(R.id.next);
         btnNext.setText("Check");
     }
 
-    public void setRemoveButton(boolean active){
+    public void setRemoveButton(boolean active) {
         Button btnRemove = findViewById(R.id.remove);
         btnRemove.setEnabled(active);
     }

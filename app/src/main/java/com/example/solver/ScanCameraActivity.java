@@ -26,9 +26,9 @@ import solver.NonogramBoard;
 public class ScanCameraActivity extends CameraActivity {
     private CameraBridgeViewBase mOpenCvCameraView;
 
-    private final BaseLoaderCallback mLoaderCallback = new BaseLoaderCallback(this){
+    private final BaseLoaderCallback mLoaderCallback = new BaseLoaderCallback(this) {
         @Override
-        public void onManagerConnected(int status){
+        public void onManagerConnected(int status) {
             if (status == LoaderCallbackInterface.SUCCESS) {
                 mOpenCvCameraView.enableView();
                 Log.v("OpenCV_LOG", "Camera Active");
@@ -39,7 +39,7 @@ public class ScanCameraActivity extends CameraActivity {
     };
 
     @Override
-    protected List<?extends CameraBridgeViewBase> getCameraViewList(){
+    protected List<? extends CameraBridgeViewBase> getCameraViewList() {
         return Collections.singletonList(mOpenCvCameraView);
     }
 
@@ -92,29 +92,28 @@ public class ScanCameraActivity extends CameraActivity {
     };
 
     @Override
-    public void onPause(){
+    public void onPause() {
         super.onPause();
-        if (mOpenCvCameraView != null){
+        if (mOpenCvCameraView != null) {
             mOpenCvCameraView.disableView();
         }
     }
 
     @Override
-    public void onResume(){
+    public void onResume() {
         super.onResume();
-        if (!OpenCVLoader.initDebug())
-        {
+        if (!OpenCVLoader.initDebug()) {
             Log.d("OpenCV_LOG", "OpenCV don't works!");
-            OpenCVLoader.initAsync(OpenCVLoader.OPENCV_VERSION,this, mLoaderCallback);
+            OpenCVLoader.initAsync(OpenCVLoader.OPENCV_VERSION, this, mLoaderCallback);
         } else {
             mLoaderCallback.onManagerConnected(LoaderCallbackInterface.SUCCESS);
         }
     }
 
     @Override
-    public void onDestroy(){
+    public void onDestroy() {
         super.onDestroy();
-        if (mOpenCvCameraView != null){
+        if (mOpenCvCameraView != null) {
             mOpenCvCameraView.disableView();
         }
     }
