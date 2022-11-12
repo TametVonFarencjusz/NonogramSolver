@@ -10,8 +10,12 @@ public class Field {
         type = UNKNOW;
     }
 
-    public Field(int t) {
-        type = t;
+    public Field(int TYPE) {
+        type = TYPE;
+    }
+
+    public Field(Field field) {
+        type = field.type;
     }
 
     @Override

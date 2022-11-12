@@ -12,6 +12,23 @@ public class NonogramBoard extends Board {
         ver_numbers = ver_num;
     }
 
+    public NonogramBoard(NonogramBoard nonogramBoard) {
+        super(nonogramBoard.Width(), nonogramBoard.Height());
+        for (int i = 0; i < nonogramBoard.Width(); i++) {
+            for (int j = 0; j < nonogramBoard.Height(); j++) {
+                board[i][j] = new Field(nonogramBoard.board[i][j]);
+            }
+        }
+        hor_numbers = new ArrayList[nonogramBoard.Height()];
+        for (int i = 0; i < nonogramBoard.Height(); i++) {
+            hor_numbers[i] = new ArrayList<>(nonogramBoard.hor_numbers[i]);
+        }
+        ver_numbers = new ArrayList[nonogramBoard.Width()];
+        for (int i = 0; i < nonogramBoard.Width(); i++) {
+            ver_numbers[i] = new ArrayList<>(nonogramBoard.ver_numbers[i]);
+        }
+    }
+
     @Override
     public String toString() {
         int HorMaxLength = 0;
@@ -64,5 +81,56 @@ public class NonogramBoard extends Board {
             max = Math.max(max, list.size());
         }
         return max;
+    }
+
+    public static NonogramBoard generate(Board board) {
+        int width = board.board.length;
+        int height = board.board[0].length;
+        List<Integer>[] hor_num, ver_num;
+        hor_num = new ArrayList[height];
+        ver_num = new ArrayList[width];
+        //Generate Vertical Numbers
+        for (int i = 0; i < width; i++) {
+            int counter = 0;
+            ver_num[i] = new ArrayList<Integer>();
+            for (int j = 0; j < height; j++) {
+                if (board.board[i][j].type == Field.FILLED) {
+                    counter++;
+                } else {
+                    if (counter > 0) {
+                        ver_num[i].add(counter);
+                        counter = 0;
+                    }
+                }
+            }
+            if (counter > 0) {
+                ver_num[i].add(counter);
+                counter = 0;
+            } else if (ver_num[i].isEmpty()) {
+                ver_num[i].add(0);
+            }
+        }
+        //Generate Horizontal Numbers
+        for (int j = 0; j < height; j++) {
+            int counter = 0;
+            hor_num[j] = new ArrayList<Integer>();
+            for (int i = 0; i < width; i++) {
+                if (board.board[i][j].type == Field.FILLED) {
+                    counter++;
+                } else {
+                    if (counter > 0) {
+                        hor_num[j].add(counter);
+                        counter = 0;
+                    }
+                }
+            }
+            if (counter > 0) {
+                hor_num[j].add(counter);
+                counter = 0;
+            } else if (hor_num[j].isEmpty()) {
+                hor_num[j].add(0);
+            }
+        }
+        return new NonogramBoard(hor_num, ver_num);
     }
 }
