@@ -1,8 +1,11 @@
 package com.example.solver;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 
 import solver.NonogramBoard;
@@ -13,22 +16,75 @@ public class SolverActivity extends AppCompatActivity {
     Solver solver = new Solver(new NonogramBoard(Var.hor, Var.ver));
     int i = -1;
 
+    NonogramBoardView nonoView;
+    Button buttonBack;
+    Button buttonNext;
+    Button buttonSolve;
+    Button buttonBegin;
+    Button buttonPrev;
+    Button buttonInfo;
+
+    boolean showAgain;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_solver);
+
+        nonoView = findViewById(R.id.nonogramBoard);
+        buttonBack = findViewById(R.id.back);
+        buttonNext = findViewById(R.id.next_step);
+        buttonSolve = findViewById(R.id.solve);
+        buttonBegin = findViewById(R.id.begin);
+        buttonPrev = findViewById(R.id.prev_step);
+        buttonInfo = findViewById(R.id.info);
+
+        showAgain = true;
+
         solver.solve();
-        setupButton();
+        showAlertInfo();
+        setupButtons();
     }
 
-    private void setupButton() {
-        NonogramBoardView nonoView = findViewById(R.id.nonogramBoard);
+    private void showAlertInfo() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(SolverActivity.this);
+        builder.setCancelable(true);
+        builder.setTitle("SOLUTION INFO");
+        builder.setMessage(Var.getInfoMessage(solver));
 
-        Button btnBack = findViewById(R.id.back);
-        btnBack.setOnClickListener(view -> finish());
+        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
 
-        Button btnNext = findViewById(R.id.next_step);
-        btnNext.setOnClickListener(view -> {
+            }
+        });
+        builder.show();
+    }
+
+    private void showAlert() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(SolverActivity.this);
+        builder.setCancelable(true);
+        builder.setTitle("INFO");
+        builder.setMessage("All next steps were generated in non-trivial way!");
+
+        builder.setNegativeButton("Don't show again", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+                showAgain = false;
+            }
+        });
+        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+
+            }
+        });
+        builder.show();
+    }
+
+    private void setupButtons() {
+        buttonBack.setOnClickListener(view -> finish());
+        buttonNext.setOnClickListener(view -> {
             i++;
             if (i >= solver.steps.size() + solver.stepsSCP.size()) { //
                 Step.clearingStep(Var.nonogramBoard);
@@ -37,6 +93,7 @@ public class SolverActivity extends AppCompatActivity {
             } else if (i >= solver.steps.size()) { //
                 Step.nextStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
                 nonoView.setStepLine(solver.stepsSCP.get(i-solver.steps.size()));
+                if (showAgain && i == solver.steps.size()) showAlert();
             } else {
                 Step.nextStep(Var.nonogramBoard, solver.steps.get(i));
                 nonoView.setStepLine(solver.steps.get(i));
@@ -45,8 +102,7 @@ public class SolverActivity extends AppCompatActivity {
             nonoView.invalidate();
         });
 
-        Button btnPrev = findViewById(R.id.prev_step);
-        btnPrev.setOnClickListener(view -> {
+        buttonPrev.setOnClickListener(view -> {
             i--;
             if (i <= -1) {
                 Var.nonogramBoard.clear();
@@ -64,8 +120,7 @@ public class SolverActivity extends AppCompatActivity {
             nonoView.invalidate();
         });
 
-        Button btnSolve = findViewById(R.id.solve);
-        btnSolve.setOnClickListener(view -> {
+        buttonSolve.setOnClickListener(view -> {
             Var.nonogramBoard.copy(solver.nonogram);
             i = solver.steps.size() + solver.stepsSCP.size();
             nonoView.clearStepLine();
@@ -73,34 +128,33 @@ public class SolverActivity extends AppCompatActivity {
             nonoView.invalidate();
         });
 
-        Button btnBegin = findViewById(R.id.begin);
-        btnBegin.setOnClickListener(view -> {
+        buttonBegin.setOnClickListener(view -> {
             Var.nonogramBoard.clear();
             i = -1;
             nonoView.clearStepLine();
             buttonEnable();
             nonoView.invalidate();
         });
+
+        buttonInfo.setOnClickListener(view -> {
+            showAlertInfo();
+        });
     }
 
     private void buttonEnable() {
-        Button btnBegin = findViewById(R.id.begin);
-        Button btnSolve = findViewById(R.id.solve);
-        Button btnPrev = findViewById(R.id.prev_step);
-        Button btnNext = findViewById(R.id.next_step);
         if (i == -1) {
-            btnPrev.setEnabled(false);
-            btnBegin.setEnabled(false);
+            buttonPrev.setEnabled(false);
+            buttonBegin.setEnabled(false);
         } else {
-            btnPrev.setEnabled(true);
-            btnBegin.setEnabled(true);
+            buttonPrev.setEnabled(true);
+            buttonBegin.setEnabled(true);
         }
         if (i >= solver.steps.size() + solver.stepsSCP.size()) {
-            btnNext.setEnabled(false);
-            btnSolve.setEnabled(false);
+            buttonNext.setEnabled(false);
+            buttonSolve.setEnabled(false);
         } else {
-            btnNext.setEnabled(true);
-            btnSolve.setEnabled(true);
+            buttonNext.setEnabled(true);
+            buttonSolve.setEnabled(true);
         }
     }
 }

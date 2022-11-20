@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 
 import solver.NonogramBoard;
+import solver.Solver;
 
 public class Var {
     public static Integer Width() {
@@ -58,5 +59,17 @@ public class Var {
             ver[i].add(0);
         }
         nonogramBoard = new NonogramBoard(hor, ver);
+    }
+
+    static String getInfoMessage(Solver solver) {
+        if (solver.isSolved()) {
+            if (solver.stepsSCP.isEmpty()) {
+                return "Nonogram has exactly 1 solution";
+            } else {
+                return "Nonogram may have more than 1 solution";
+            }
+        } else {
+            return "Nonogram have no solution";
+        }
     }
 }

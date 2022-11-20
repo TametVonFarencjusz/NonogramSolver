@@ -312,6 +312,10 @@ public class Solver {
         return solveFlag;
     }
 
+    public boolean isSolved() {
+        return checkFilled() && checkSolved();
+    }
+
     private boolean checkFilled() {
         for (Field[] line : nonogram.board) {
             for (Field field : line) {
@@ -397,8 +401,8 @@ public class Solver {
             //Solver basicSolver = new Solver(this);
             //solved = solveLR(true);
             //if (!solved) {
-                //copy(basicSolver);
-                solveCSP();
+            //copy(basicSolver);
+            solveCSP();
             //}
 
         }
