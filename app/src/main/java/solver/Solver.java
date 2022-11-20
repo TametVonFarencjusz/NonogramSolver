@@ -499,9 +499,10 @@ public class Solver {
     }
 
     public void solvingLeftRight(Solver solver, int pos, List<Step> steps, boolean[] foundSolve) {
+        if (foundSolve[0]) return;
         //System.out.println("newSteps: " + steps.size());
         counterTest++;
-        if (pos < nonogram.Width() && !foundSolve[0]) {
+        if (pos < nonogram.Width()) {
             for (Field[] line : solver.ver_lines[pos]) {
                 Solver newSolver = new Solver(solver);
                 List<Step> newSteps = new ArrayList<>(steps);
