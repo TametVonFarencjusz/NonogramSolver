@@ -67,7 +67,7 @@ public class SolverActivity extends AppCompatActivity {
         Button btnSolve = findViewById(R.id.solve);
         btnSolve.setOnClickListener(view -> {
             Var.nonogramBoard.copy(solver.nonogram);
-            i = solver.steps.size() + solver.stepsSCP.size() - 1;
+            i = solver.steps.size() + solver.stepsSCP.size();
             nonoView.clearStepLine();
             buttonEnable();
             nonoView.invalidate();
