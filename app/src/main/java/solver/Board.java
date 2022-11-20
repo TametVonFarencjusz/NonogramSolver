@@ -50,7 +50,7 @@ public class Board {
     public void clear() {
         for (int i = 0; i < Width(); i++) {
             for (int j = 0; j < Height(); j++) {
-                board[i][j].type = Field.UNKNOW;
+                board[i][j].type = Field.UNKNOWN;
             }
         }
     }

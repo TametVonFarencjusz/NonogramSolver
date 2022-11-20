@@ -12,6 +12,7 @@ public class Solver {
     public List<Field[]>[] ver_lines;
 
     public List<Step> steps;
+    public List<Step> stepsSCP;
 
     public Solver(NonogramBoard nono) {
         nonogram = nono;
@@ -25,6 +26,7 @@ public class Solver {
         }
 
         steps = new ArrayList<>();
+        stepsSCP = new ArrayList<>();
     }
 
     public Solver(Solver solver) {
@@ -133,20 +135,20 @@ public class Solver {
         /*for (int j = 0; j < len; j++){
             if (fieldLine[j])
         }*/
-        int test = list.size();
+        //int test = list.size();
 
         boolean removeFlag = false;
         for (int i = list.size() - 1; i >= 0; i--) {
             Field[] line = list.get(i);
             for (int j = 0; j < len; j++) {
-                if ((fieldLine[j].type != Field.UNKNOW) && (fieldLine[j].type != line[j].type)) {
-                    if (test == 1) {
+                if ((fieldLine[j].type != Field.UNKNOWN) && (fieldLine[j].type != line[j].type)) {
+                    /*if (test == 1) {
                         System.out.println("2*");
                         System.out.println(Helper.string(fieldLine));
                         System.out.println(Helper.string(line));
                         System.out.println(line[j].type);
                         System.out.println(fieldLine[j].type);
-                    }
+                    }*/
                     list.remove(i);
                     removeFlag = true;
                     break;
@@ -250,7 +252,7 @@ public class Solver {
                 //Getting solved lines
                 int[] sum = solveLines(hor_lines[j], nonogram.Width());
                 for (int i = 0; i < nonogram.Width(); i++) {
-                    if (nonogram.board[i][j].type == Field.UNKNOW) {
+                    if (nonogram.board[i][j].type == Field.UNKNOWN) {
                         if (sum[i] > 0) {
                             nonogram.board[i][j].type = Field.FILLED_NEW;
                             solveFlag = true;
@@ -280,7 +282,7 @@ public class Solver {
                 boolean localSolveFlag = false;
                 int[] sum = solveLines(ver_lines[i], nonogram.Height());
                 for (int j = 0; j < nonogram.Height(); j++) {
-                    if (nonogram.board[i][j].type == Field.UNKNOW) {
+                    if (nonogram.board[i][j].type == Field.UNKNOWN) {
                         if (sum[j] > 0) {
                             nonogram.board[i][j].type = Field.FILLED_NEW;
                             solveFlag = true;
@@ -313,7 +315,7 @@ public class Solver {
     private boolean checkFilled() {
         for (Field[] line : nonogram.board) {
             for (Field field : line) {
-                if (field.type == Field.UNKNOW) return false;
+                if (field.type == Field.UNKNOWN) return false;
             }
         }
         return true;
@@ -328,7 +330,8 @@ public class Solver {
             for (int i = 0; i < nono.hor_numbers.length; i++) {
                 if (nono.hor_numbers[i].size() != nonogram.hor_numbers[i].size()) return false;
                 for (int j = 0; j < nono.hor_numbers[i].size(); j++) {
-                    if (!Objects.equals(nono.hor_numbers[i].get(j), nonogram.hor_numbers[i].get(j))) return false;
+                    if (!Objects.equals(nono.hor_numbers[i].get(j), nonogram.hor_numbers[i].get(j)))
+                        return false;
                 }
             }
 
@@ -336,7 +339,8 @@ public class Solver {
             for (int i = 0; i < nono.ver_numbers.length; i++) {
                 if (nono.ver_numbers[i].size() != nonogram.ver_numbers[i].size()) return false;
                 for (int j = 0; j < nono.ver_numbers[i].size(); j++) {
-                    if (!Objects.equals(nono.ver_numbers[i].get(j), nonogram.ver_numbers[i].get(j))) return false;
+                    if (!Objects.equals(nono.ver_numbers[i].get(j), nonogram.ver_numbers[i].get(j)))
+                        return false;
                 }
             }
         } catch (IndexOutOfBoundsException e) {
@@ -392,17 +396,20 @@ public class Solver {
         if (!solved) {
             Solver basicSolver = new Solver(this);
             solved = solveLR(true);
-            if (!solved){
+            if (!solved) {
                 copy(basicSolver);
+                solveCSP();
             }
+
         }
         //Another solving method
         return solved;
     }
 
     public boolean solveLR(boolean symmetry) {
-        generateFieldLines();
         if (symmetry) checkRemoveSymmetry();
+        else generateFieldLines();
+
         //while (solveFieldLines() || deleteFieldLines());
         boolean changeFlag;
         do {
@@ -464,6 +471,63 @@ public class Solver {
         return flag;
     }
 
+    public boolean checkFieldLines(boolean horizontal) {
+        if (horizontal) {
+            for (int i = 0; i < nonogram.Height(); i++) {
+                if (hor_lines[i].size() == 0) {
+                    return true;
+                }
+            }
+        } else {
+            for (int i = 0; i < nonogram.Width(); i++) {
+                if (ver_lines[i].size() == 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean solveCSP() {
+        List<Step> tempSteps = new ArrayList<>();
+        boolean[] foundSolve = new boolean[]{false};
+        solvingLeftRight(this, 0, tempSteps, foundSolve);
+        System.out.println(stepsSCP.size());
+        System.out.println(counter);
+        System.out.println(counterTest);
+        return foundSolve[0];
+    }
+
+    public void solvingLeftRight(Solver solver, int pos, List<Step> steps, boolean[] foundSolve) {
+        System.out.println("newSteps: " + steps.size());
+        counterTest++;
+        if (pos < nonogram.Width() && !foundSolve[0]) {
+            for (Field[] line : solver.ver_lines[pos]) {
+                Solver newSolver = new Solver(solver);
+                List<Step> newSteps = new ArrayList<>(steps);
+
+                Step newStep = Step.markLine(false, pos, line, newSolver.nonogram);
+                if (newStep.containsNewField()) {
+                    newSteps.add(newStep);
+                }
+
+                newSolver.deleteFieldLines(true);
+                if (!newSolver.checkFieldLines(true)) {
+                    solvingLeftRight(newSolver, pos + 1, newSteps, foundSolve);
+                }
+            }
+        } else {
+            if (solver.checkFilled() && solver.checkSolved()) {
+                foundSolve[0] = true;
+                stepsSCP = steps;
+                counter++;
+            }
+        }
+    }
+
+    int counter;
+    int counterTest;
+
     public static void main(String[] args) throws FileNotFoundException {
         boolean magic = false;
         if (magic) {
@@ -477,7 +541,7 @@ public class Solver {
                 System.out.println(Helper.string(fl));
             }
         } else {
-            NonogramBoard board = FromFile.GetBoard("C:\\Users\\szymo\\OneDrive\\Pulpit\\Solver\\Solver\\Board10.txt");
+            NonogramBoard board = FromFile.GetBoard("C:\\Users\\szymo\\OneDrive\\Pulpit\\Solver\\Solver\\Board11.txt");
             //board.board[0][1].type = Field.FIELD_NEW;
             System.out.println(board);
             System.out.println("ver_numbers " + board.ver_numbers.length);
@@ -509,8 +573,13 @@ public class Solver {
                 Scanner scanner = new Scanner(System.in);
                 temp = scanner.nextLine();
                 if (temp.equals("next") || temp.equals("n")) {
-                    Step.nextStep(nonogramBoard, solver.steps.get(stepNum));
-                    stepNum++;
+                    if (stepNum < solver.steps.size()) {
+                        Step.nextStep(nonogramBoard, solver.steps.get(stepNum));
+                        stepNum++;
+                    } else {
+                        Step.nextStep(nonogramBoard, solver.stepsSCP.get(stepNum - solver.steps.size()));
+                        stepNum++;
+                    }
                 } else if (temp.equals("prev") || temp.equals("p")) {
                     stepNum--;
                     Step.prevStep(nonogramBoard, solver.steps.get(stepNum));

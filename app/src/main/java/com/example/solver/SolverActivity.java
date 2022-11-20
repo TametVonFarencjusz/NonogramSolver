@@ -30,10 +30,13 @@ public class SolverActivity extends AppCompatActivity {
         Button btnNext = findViewById(R.id.next_step);
         btnNext.setOnClickListener(view -> {
             i++;
-            if (i >= solver.steps.size()) {
+            if (i >= solver.steps.size() + solver.stepsSCP.size()) { //
                 Step.clearingStep(Var.nonogramBoard);
                 i = solver.steps.size();
                 nonoView.clearStepLine();
+            } else if (i >= solver.steps.size()) { //
+                Step.nextStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
+                nonoView.setStepLine(solver.stepsSCP.get(i-solver.steps.size()));
             } else {
                 Step.nextStep(Var.nonogramBoard, solver.steps.get(i));
                 nonoView.setStepLine(solver.steps.get(i));
@@ -49,7 +52,11 @@ public class SolverActivity extends AppCompatActivity {
                 Var.nonogramBoard.clear();
                 i = -1;
                 nonoView.clearStepLine();
-            } else {
+            } else if (i >= solver.steps.size()){
+                Step.prevStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
+                nonoView.setStepLine(solver.stepsSCP.get(i-solver.steps.size()));
+            }
+            else {
                 Step.prevStep(Var.nonogramBoard, solver.steps.get(i));
                 nonoView.setStepLine(solver.steps.get(i));
             }
@@ -88,7 +95,7 @@ public class SolverActivity extends AppCompatActivity {
             btnPrev.setEnabled(true);
             btnBegin.setEnabled(true);
         }
-        if (i == solver.steps.size()) {
+        if (i == solver.steps.size() + solver.stepsSCP.size()) {
             btnNext.setEnabled(false);
             btnSolve.setEnabled(false);
         } else {

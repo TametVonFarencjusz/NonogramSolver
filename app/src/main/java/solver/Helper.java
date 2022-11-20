@@ -36,7 +36,7 @@ public class Helper {
     public static Field[] fieldLine(int len) {
         Field[] line = new Field[len];
         for (int i = 0; i < len; i++) {
-            line[i] = new Field(Field.UNKNOW);
+            line[i] = new Field(Field.UNKNOWN);
         }
         return line;
     }
@@ -44,7 +44,7 @@ public class Helper {
     public static String string(Field[] line) {
         StringBuilder str = new StringBuilder();
         for (Field f : line) {
-            str.append(f.type == Field.FILLED ? "X" : f.type == Field.UNKNOW ? "?" : f.type == Field.EMPTY ? "-" : f.type == Field.FILLED_NEW ? "x" : "_");
+            str.append(f.type == Field.FILLED ? "X" : f.type == Field.UNKNOWN ? "?" : f.type == Field.EMPTY ? "-" : f.type == Field.FILLED_NEW ? "x" : "_");
         }
         return str.toString();
     }
