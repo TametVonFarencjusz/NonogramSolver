@@ -96,6 +96,9 @@ public class NonogramBoardView extends View {
             } else if (selectedNumX == selectedNumXOld && selectedNumY == selectedNumYOld) {
                 selectedNumX = -1;
                 selectedNumY = -1;
+            } else if (selectedNumX >= Var.width + NUMMAX || selectedNumY >= NUMMAX + Var.height) {
+                selectedNumX = selectedNumXOld;
+                selectedNumY = selectedNumYOld;
             }
             invalidate();
 
@@ -223,7 +226,7 @@ public class NonogramBoardView extends View {
             }
         }
         //Left Nums
-        for (int row = 0; row < Var.Width(); row++) {
+        for (int row = 0; row < Var.Height(); row++) {
             for (int num = 0; num < Var.hor[row].size(); num++) {
                 String text = Integer.toString(Var.hor[row].get(Var.hor[row].size() - num - 1));
                 NumberPaint.getTextBounds(text, 0, text.length(), rect);

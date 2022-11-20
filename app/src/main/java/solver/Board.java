@@ -32,7 +32,7 @@ public class Board {
     }
 
     public Field[] getVerLine(int a) {
-        Field[] line = new Field[board.length];
+        Field[] line = new Field[Height()];
         for (int i = 0; i < Height(); i++) {
             line[i] = new Field(board[a][i].type);
         }
@@ -40,7 +40,7 @@ public class Board {
     }
 
     public Field[] getHorLine(int a) {
-        Field[] line = new Field[board.length];
+        Field[] line = new Field[Width()];
         for (int i = 0; i < Width(); i++) {
             line[i] = new Field(board[i][a].type);
         }
