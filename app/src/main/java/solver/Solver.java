@@ -394,12 +394,12 @@ public class Solver {
         if (checkFirstErrors()) return false;
         boolean solved = solveLR(false);
         if (!solved) {
-            Solver basicSolver = new Solver(this);
-            solved = solveLR(true);
-            if (!solved) {
-                copy(basicSolver);
+            //Solver basicSolver = new Solver(this);
+            //solved = solveLR(true);
+            //if (!solved) {
+                //copy(basicSolver);
                 solveCSP();
-            }
+            //}
 
         }
         //Another solving method
@@ -492,14 +492,14 @@ public class Solver {
         List<Step> tempSteps = new ArrayList<>();
         boolean[] foundSolve = new boolean[]{false};
         solvingLeftRight(this, 0, tempSteps, foundSolve);
-        System.out.println(stepsSCP.size());
-        System.out.println(counter);
-        System.out.println(counterTest);
+        //System.out.println(stepsSCP.size());
+        //System.out.println(counter);
+        //System.out.println(counterTest);
         return foundSolve[0];
     }
 
     public void solvingLeftRight(Solver solver, int pos, List<Step> steps, boolean[] foundSolve) {
-        System.out.println("newSteps: " + steps.size());
+        //System.out.println("newSteps: " + steps.size());
         counterTest++;
         if (pos < nonogram.Width() && !foundSolve[0]) {
             for (Field[] line : solver.ver_lines[pos]) {
@@ -520,6 +520,7 @@ public class Solver {
             if (solver.checkFilled() && solver.checkSolved()) {
                 foundSolve[0] = true;
                 stepsSCP = steps;
+                nonogram = solver.nonogram;
                 counter++;
             }
         }

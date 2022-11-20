@@ -32,7 +32,7 @@ public class SolverActivity extends AppCompatActivity {
             i++;
             if (i >= solver.steps.size() + solver.stepsSCP.size()) { //
                 Step.clearingStep(Var.nonogramBoard);
-                i = solver.steps.size();
+                i = solver.steps.size() + solver.stepsSCP.size();
                 nonoView.clearStepLine();
             } else if (i >= solver.steps.size()) { //
                 Step.nextStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
@@ -67,7 +67,7 @@ public class SolverActivity extends AppCompatActivity {
         Button btnSolve = findViewById(R.id.solve);
         btnSolve.setOnClickListener(view -> {
             Var.nonogramBoard.copy(solver.nonogram);
-            i = solver.steps.size();
+            i = solver.steps.size() + solver.stepsSCP.size() - 1;
             nonoView.clearStepLine();
             buttonEnable();
             nonoView.invalidate();
@@ -95,7 +95,7 @@ public class SolverActivity extends AppCompatActivity {
             btnPrev.setEnabled(true);
             btnBegin.setEnabled(true);
         }
-        if (i == solver.steps.size() + solver.stepsSCP.size()) {
+        if (i >= solver.steps.size() + solver.stepsSCP.size()) {
             btnNext.setEnabled(false);
             btnSolve.setEnabled(false);
         } else {

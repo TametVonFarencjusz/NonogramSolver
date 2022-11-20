@@ -85,6 +85,7 @@ public class PreSolverActivity extends AppCompatActivity {
             setRemoveButton(false);
             nonoView.invalidate();
         });
+        setRemoveButton(false);
     }
 
     private void setupEditText() {
@@ -105,7 +106,7 @@ public class PreSolverActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable editable) {
                 if (!String.valueOf(editable).isEmpty()) {
-                    setRemoveButton(true);
+                    if (nonoView.selectedNumX != -1 && nonoView.selectedNumY != -1) setRemoveButton(true);
                     change();
                     nonoView.setNumInNums(getEditText());
                     nonoView.invalidate();
