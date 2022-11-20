@@ -2,4 +2,5 @@
 <resources>
     <item name="opencv_surface_view" type="id" />
     <item name="nonogramBoard" type="id" />
+    <item name="camera_view" type="id" />
 </resources>

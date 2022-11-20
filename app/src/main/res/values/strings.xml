@@ -23,4 +23,7 @@
     <string name="edit">Edit</string>
     <string name="remove">Remove</string>
     <string name="check">Check</string>
+    <string name="rotate">Rotate</string>
+    <string name="mirror">Mirror</string>
+    <string name="load">Load</string>
 </resources>
