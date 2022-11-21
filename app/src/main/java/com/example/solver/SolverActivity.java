@@ -52,11 +52,7 @@ public class SolverActivity extends AppCompatActivity {
         builder.setTitle("SOLUTION INFO");
         builder.setMessage(Var.getInfoMessage(solver));
 
-        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-
-            }
+        builder.setPositiveButton("OK", (dialogInterface, i) -> {
         });
         builder.show();
     }
@@ -67,17 +63,8 @@ public class SolverActivity extends AppCompatActivity {
         builder.setTitle("INFO");
         builder.setMessage("All next steps were generated in non-trivial way!");
 
-        builder.setNegativeButton("Don't show again", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-                showAgain = false;
-            }
-        });
-        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-
-            }
+        builder.setNegativeButton("Don't show again", (dialogInterface, i) -> showAgain = false);
+        builder.setPositiveButton("OK", (dialogInterface, i) -> {
         });
         builder.show();
     }
@@ -91,8 +78,8 @@ public class SolverActivity extends AppCompatActivity {
                 i = solver.steps.size() + solver.stepsSCP.size();
                 nonoView.clearStepLine();
             } else if (i >= solver.steps.size()) { //
-                Step.nextStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
-                nonoView.setStepLine(solver.stepsSCP.get(i-solver.steps.size()));
+                Step.nextStep(Var.nonogramBoard, solver.stepsSCP.get(i - solver.steps.size()));
+                nonoView.setStepLine(solver.stepsSCP.get(i - solver.steps.size()));
                 if (showAgain && i == solver.steps.size()) showAlert();
             } else {
                 Step.nextStep(Var.nonogramBoard, solver.steps.get(i));
@@ -108,11 +95,10 @@ public class SolverActivity extends AppCompatActivity {
                 Var.nonogramBoard.clear();
                 i = -1;
                 nonoView.clearStepLine();
-            } else if (i >= solver.steps.size()){
-                Step.prevStep(Var.nonogramBoard, solver.stepsSCP.get(i-solver.steps.size()));
-                nonoView.setStepLine(solver.stepsSCP.get(i-solver.steps.size()));
-            }
-            else {
+            } else if (i >= solver.steps.size()) {
+                Step.prevStep(Var.nonogramBoard, solver.stepsSCP.get(i - solver.steps.size()));
+                nonoView.setStepLine(solver.stepsSCP.get(i - solver.steps.size()));
+            } else {
                 Step.prevStep(Var.nonogramBoard, solver.steps.get(i));
                 nonoView.setStepLine(solver.steps.get(i));
             }

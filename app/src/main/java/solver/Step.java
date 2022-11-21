@@ -8,7 +8,10 @@ public class Step {
     public Step(boolean IsHorizontal, int LineNumber, Field[] Value) {
         isHorizontal = IsHorizontal;
         line = LineNumber;
-        values = Value;
+        values = new Field[Value.length];
+        for (int i = 0; i < Value.length; i++) {
+            values[i] = new Field(Value[i]);
+        }
     }
 
     public static void clearingStep(NonogramBoard nonogram) {

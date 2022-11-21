@@ -69,8 +69,7 @@ public class Tester {
             Var.ver[9].add(2);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
-        }
-        else if (style == 1) {
+        } else if (style == 1) {
             Var.hor = new List[5];
             Var.ver = new List[5];
 
@@ -98,8 +97,7 @@ public class Tester {
             Var.ver[4].add(1);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
-        }
-        else if (style == 2) {
+        } else if (style == 2) {
             Var.hor = new List[5];
             Var.ver = new List[5];
 
@@ -124,8 +122,7 @@ public class Tester {
             Var.ver[4].add(0);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
-        }
-        else if (style == 3) {
+        } else if (style == 3) {
             Var.hor = new List[5];
             Var.ver = new List[5];
 
@@ -144,6 +141,34 @@ public class Tester {
             Var.ver[1].add(1);
             Var.ver[2].add(1);
             Var.ver[3].add(1);
+            Var.ver[4].add(1);
+
+            Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
+        } else if (style == 4) {
+            Var.hor = new List[5];
+            Var.ver = new List[5];
+
+            for (int i = 0; i < 5; i++) {
+                Var.hor[i] = new ArrayList<>();
+                Var.ver[i] = new ArrayList<>();
+            }
+
+            Var.hor[0].add(1);
+            Var.hor[1].add(0);
+            Var.hor[2].add(1);
+            Var.hor[2].add(1);
+            Var.hor[3].add(1);
+            Var.hor[3].add(1);
+            Var.hor[4].add(1);
+            Var.hor[4].add(1);
+
+            Var.ver[0].add(1);
+            Var.ver[1].add(0);
+            Var.ver[2].add(1);
+            Var.ver[2].add(1);
+            Var.ver[3].add(1);
+            Var.ver[3].add(1);
+            Var.ver[4].add(1);
             Var.ver[4].add(1);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);

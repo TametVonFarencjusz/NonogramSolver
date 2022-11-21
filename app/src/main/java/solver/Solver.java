@@ -505,7 +505,7 @@ public class Solver {
     public void solvingLeftRight(Solver solver, int pos, List<Step> steps, boolean[] foundSolve) {
         if (foundSolve[0]) return;
         //System.out.println("newSteps: " + steps.size());
-        counterTest++;
+        //counterTest++;
         if (pos < nonogram.Width()) {
             for (Field[] line : solver.ver_lines[pos]) {
                 Solver newSolver = new Solver(solver);
@@ -526,13 +526,13 @@ public class Solver {
                 foundSolve[0] = true;
                 stepsSCP = steps;
                 nonogram = solver.nonogram;
-                counter++;
+                //counter++;
             }
         }
     }
 
-    int counter;
-    int counterTest;
+    //int counter;
+    //int counterTest;
 
     public static void main(String[] args) throws FileNotFoundException {
         boolean magic = false;
