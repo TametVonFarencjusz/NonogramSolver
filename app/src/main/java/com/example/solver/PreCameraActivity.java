@@ -15,23 +15,26 @@ public class PreCameraActivity extends AppCompatActivity {
     EditText heightET;
     Toast toast;
 
+    Button buttonBack;
+    Button buttonNext;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pre_camera);
 
-        setupButton();
+        buttonBack = findViewById(R.id.back);
+        buttonNext = findViewById(R.id.next);
+
+        setupButtons();
         widthET = findViewById(R.id.widthET);
         heightET = findViewById(R.id.heightET);
         toast = Toast.makeText(PreCameraActivity.this, "", Toast.LENGTH_SHORT);
     }
 
-    private void setupButton() {
-        Button btnBack = findViewById(R.id.back);
-        btnBack.setOnClickListener(view -> finish());
-
-        Button btnNext = findViewById(R.id.next);
-        btnNext.setOnClickListener(view -> {
+    private void setupButtons() {
+        buttonBack.setOnClickListener(view -> finish());
+        buttonNext.setOnClickListener(view -> {
             try {
                 Var.width = Integer.parseInt(String.valueOf(widthET.getText()));
                 Var.height = Integer.parseInt(String.valueOf(heightET.getText()));

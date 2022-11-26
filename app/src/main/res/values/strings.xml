@@ -27,4 +27,11 @@
     <string name="mirror">Mirror</string>
     <string name="load">Load</string>
     <string name="info">Info</string>
+
+    <string name="ERROR1">There is line that is impossible to mark with this size of nonogram</string>
+    <string name="ERROR2">A sum of the upper numbers is different than a sum of numbers on the left</string>
+    <string name="INFO0">This nonogram has no solution</string>
+    <string name="INFO1">This nonogram has exactly 1 solution</string>
+    <string name="INFO2">This nonogram may have more than 1 solution</string>
+
 </resources>

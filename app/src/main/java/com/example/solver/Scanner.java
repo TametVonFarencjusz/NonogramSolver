@@ -17,6 +17,7 @@ import org.opencv.core.MatOfPoint;
 import org.opencv.core.MatOfPoint2f;
 import org.opencv.core.Point;
 import org.opencv.core.Scalar;
+import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
 
 import java.util.ArrayList;
@@ -26,7 +27,8 @@ public class Scanner {
     public static void GetFinalFrame(Bitmap bitmap) {
         Mat mat_rgba = new Mat(bitmap.getWidth(), bitmap.getHeight(), CvType.CV_8UC1);
         Utils.bitmapToMat(bitmap, mat_rgba);
-        Mat mat_gray = new Mat(bitmap.getWidth(), bitmap.getHeight(), CvType.CV_8UC1);
+        //Imgproc.resize(mat_rgba, mat_, new Size(1000, 1000));
+        Mat mat_gray = new Mat();
         Imgproc.cvtColor(mat_rgba, mat_gray, Imgproc.COLOR_RGBA2GRAY);
 
         //Mat horizontalStructure = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(1,1));
@@ -34,6 +36,7 @@ public class Scanner {
 
         Mat edges = new Mat();
         Imgproc.threshold(mat_gray, edges, 127, 255, Imgproc.THRESH_BINARY);
+        //edges,mat_gray  = cv2.threshold(127, 255, Imgproc.THRESH_BINARY);
 
         Imgproc.Canny(edges, edges, 60, 60 * 3, 3, false);
 
@@ -126,6 +129,12 @@ public class Scanner {
         Utils.matToBitmap(mat_rgba, ret);
     }
 
+    public static void numsFromList(List<TextBlock> textBlockList) {
+        /*for (TextBlock textBlock : textBlockList) {
+
+        }*/
+    }
+
     public static Mat GetFinalFrame(CameraBridgeViewBase.CvCameraViewFrame inputFrame) {
         Mat mat_rgba = inputFrame.rgba();
         Mat mat_gray = inputFrame.gray();
@@ -143,7 +152,6 @@ public class Scanner {
     public static Mat RotateMat(Mat mat) {
         Mat rotImage = Imgproc.getRotationMatrix2D(new Point(mat.cols() / 2, mat.rows() / 2), 270, 2.5);
         Imgproc.warpAffine(mat, mat, rotImage, mat.size());
-        //Imgproc.warpAffine(mat_gray, mat_gray, rotImage, mat_gray.size());
         return mat;
     }
 

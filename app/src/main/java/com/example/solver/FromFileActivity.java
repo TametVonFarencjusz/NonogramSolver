@@ -28,12 +28,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FromFileActivity extends AppCompatActivity {
+    Button buttonLoad;
+    TextView textView;
+    ImageView imageView;
+    ImageView imageView2;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_from_file);
 
-        Button buttonLoad = findViewById(R.id.load);
+        buttonLoad = findViewById(R.id.load);
+        textView = findViewById(R.id.text);
+        imageView = findViewById(R.id.imageView);
+        imageView2 = findViewById(R.id.imageView2);
+
         buttonLoad.setOnClickListener(view -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, 3);
@@ -54,8 +63,7 @@ public class FromFileActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && data != null) {
             Uri selectedImage = data.getData();
-            ImageView imageView = findViewById(R.id.imageView);
-            ImageView imageView2 = findViewById(R.id.imageView2);
+
             try {
                 Bitmap bitmap = MediaStore.Images.Media.getBitmap(
                         this.getContentResolver(),
@@ -91,7 +99,7 @@ public class FromFileActivity extends AppCompatActivity {
                 }
                 //imageView.setImageBitmap(rotatedBitmap);
                 //imageView.draw(canvas);
-                TextView textView = findViewById(R.id.text);
+
                 textView.setText(str.toString());
 
                 imageView.setImageBitmap(rotatedBitmap);

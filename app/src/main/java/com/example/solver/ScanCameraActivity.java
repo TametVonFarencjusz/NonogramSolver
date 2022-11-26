@@ -20,6 +20,9 @@ import java.util.List;
 public class ScanCameraActivity extends CameraActivity {
     private CameraBridgeViewBase mOpenCvCameraView;
 
+    Button buttonBack;
+    Button buttonNext;
+
     private final BaseLoaderCallback mLoaderCallback = new BaseLoaderCallback(this) {
         @Override
         public void onManagerConnected(int status) {
@@ -43,6 +46,9 @@ public class ScanCameraActivity extends CameraActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_scan_camera);
 
+        buttonBack = findViewById(R.id.back);
+        buttonNext = findViewById(R.id.temp);
+
         mOpenCvCameraView = findViewById(R.id.camera_view);
         mOpenCvCameraView.setVisibility(SurfaceView.VISIBLE);
         mOpenCvCameraView.setCvCameraViewListener(cvCameraViewListener);
@@ -52,11 +58,9 @@ public class ScanCameraActivity extends CameraActivity {
     }
 
     private void setupButton() {
-        Button btnBack = findViewById(R.id.back);
-        btnBack.setOnClickListener(view -> finish());
+        buttonBack.setOnClickListener(view -> finish());
 
-        Button btnNext = findViewById(R.id.temp);
-        btnNext.setOnClickListener(view -> {
+        buttonNext.setOnClickListener(view -> {
             Intent intent = new Intent(ScanCameraActivity.this, PreSolverActivity.class);
             //Nonogram
             Var.blankNonogram();

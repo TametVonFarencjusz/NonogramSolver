@@ -394,6 +394,10 @@ public class Solver {
         return checkNumSumError() || checkNumError();
     }
 
+    public int getFirstErrors() {
+        return checkNumSumError() ? 1 : checkNumError() ? 2 : 0;
+    }
+
     public boolean solve() {
         if (checkFirstErrors()) return false;
         boolean solved = solveLR(false);

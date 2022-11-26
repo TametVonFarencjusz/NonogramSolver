@@ -1,5 +1,6 @@
 package com.example.solver;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.annotation.SuppressLint;
@@ -9,60 +10,64 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import solver.NonogramBoard;
 import solver.Solver;
 
 public class PreSolverActivity extends AppCompatActivity {
-    Toast toast;
     boolean change = false;
+
+    NonogramBoardView nonogramView;
+    Button buttonBack;
+    Button buttonNext;
+    Button buttonScan;
+    Button buttonRemove;
+    EditText editText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pre_solver);
 
-        setupButton();
+        nonogramView = findViewById(R.id.nonogramBoard);
+        buttonBack = findViewById(R.id.back);
+        buttonNext = findViewById(R.id.next);
+        buttonScan = findViewById(R.id.scan);
+        buttonRemove = findViewById(R.id.remove);
+        editText = findViewById(R.id.edit);
+
+        setupButtons();
         setupEditText();
         setupNonogramView();
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private void setupNonogramView() {
-        NonogramBoardView nonoView = findViewById(R.id.nonogramBoard);
-        nonoView.NUMMAX += 1;
-
-        nonoView.setOnTouchListener((view, motionEvent) -> {
+        nonogramView.NUMMAX += 1;
+        nonogramView.setOnTouchListener((view, motionEvent) -> {
             view.onTouchEvent(motionEvent);
-            setEditText("");
-            setRemoveButton(!nonoView.getSelectedNum().isEmpty());
+            editText.setText("");
+            buttonRemove.setEnabled(!nonogramView.getSelectedNum().isEmpty());
             return true;
         });
-
     }
 
-    private void setupButton() {
-        NonogramBoardView nonoView = findViewById(R.id.nonogramBoard);
-
-        Button btnBack = findViewById(R.id.back);
-        btnBack.setOnClickListener(view -> finish());
-
-        Button btnNext = findViewById(R.id.next);
-        btnNext.setOnClickListener(view -> {
+    private void setupButtons() {
+        buttonBack.setOnClickListener(view -> finish());
+        buttonNext.setOnClickListener(view -> {
             if (change) {
                 Var.removeZerosInNums();
-                nonoView.rebuildNUMMAX();
-                nonoView.invalidate();
+                nonogramView.rebuildNUMMAX();
+                nonogramView.invalidate();
                 Solver solver = new Solver(new NonogramBoard(Var.hor, Var.ver));
-                if (solver.checkFirstErrors()) {
-                    toast = Toast.makeText(PreSolverActivity.this, "Nonogram is invalid", Toast.LENGTH_SHORT);
-                    toast.show();
+                int error = solver.getFirstErrors();
+                if (error > 0) {
+                    showAlertInfo(error);
                 } else {
-                    btnNext.setText(R.string.next);
+                    buttonNext.setText(R.string.next);
                     change = false;
                 }
-                nonoView.deselect();
+                nonogramView.deselect();
             } else {
                 Intent intent = new Intent(PreSolverActivity.this, SolverActivity.class);
                 startActivity(intent);
@@ -70,28 +75,23 @@ public class PreSolverActivity extends AppCompatActivity {
             }
         });
 
-        Button btnScan = findViewById(R.id.scan);
-        btnScan.setOnClickListener(view -> {
+        buttonScan.setOnClickListener(view -> {
             Intent intent = new Intent(PreSolverActivity.this, PreCameraActivity.class);
             startActivity(intent);
             finish();
         });
 
-        Button btnRemove = findViewById(R.id.remove);
-        btnRemove.setOnClickListener(view -> {
-            nonoView.removeSelectedNum();
-            nonoView.rebuildNUMMAX();
+        buttonRemove.setOnClickListener(view -> {
+            nonogramView.removeSelectedNum();
+            nonogramView.rebuildNUMMAX();
             change();
-            setRemoveButton(false);
-            nonoView.invalidate();
+            buttonRemove.setEnabled(false);
+            nonogramView.invalidate();
         });
-        setRemoveButton(false);
+        buttonRemove.setEnabled(false);
     }
 
     private void setupEditText() {
-        NonogramBoardView nonoView = findViewById(R.id.nonogramBoard);
-
-        EditText editText = findViewById(R.id.edit);
         editText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
@@ -100,29 +100,32 @@ public class PreSolverActivity extends AppCompatActivity {
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
             }
 
             @Override
             public void afterTextChanged(Editable editable) {
                 if (!String.valueOf(editable).isEmpty()) {
-                    if (nonoView.selectedNumX != -1 && nonoView.selectedNumY != -1) setRemoveButton(true);
+                    if (nonogramView.selectedNumX != -1 && nonogramView.selectedNumY != -1)
+                        buttonRemove.setEnabled(true);
                     change();
-                    nonoView.setNumInNums(getEditText());
-                    nonoView.invalidate();
+                    nonogramView.setNumInNums(getEditText());
+                    nonogramView.invalidate();
                 }
             }
         });
     }
 
-    public void setEditText(String num) {
-        EditText editText = findViewById(R.id.edit);
-        editText.setText(num);
-        //editText.requestFocus();
+    private void showAlertInfo(int error) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(PreSolverActivity.this);
+        builder.setCancelable(true);
+        builder.setTitle("INFO");
+        builder.setMessage(Var.getErrorMessage(error));
+        builder.setPositiveButton("OK", (dialogInterface, i) -> {
+        });
+        builder.show();
     }
 
     public int getEditText() {
-        EditText editText = findViewById(R.id.edit);
         int i;
         try {
             i = Integer.parseInt(String.valueOf(editText.getText()));
@@ -134,12 +137,6 @@ public class PreSolverActivity extends AppCompatActivity {
 
     public void change() {
         change = true;
-        Button btnNext = findViewById(R.id.next);
-        btnNext.setText(R.string.check);
-    }
-
-    public void setRemoveButton(boolean active) {
-        Button btnRemove = findViewById(R.id.remove);
-        btnRemove.setEnabled(active);
+        buttonNext.setText(R.string.check);
     }
 }

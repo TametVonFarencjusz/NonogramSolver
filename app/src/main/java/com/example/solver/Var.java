@@ -2,7 +2,6 @@ package com.example.solver;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import solver.NonogramBoard;
 import solver.Solver;
@@ -22,8 +21,6 @@ public class Var {
     public static List<Integer>[] hor;
     public static List<Integer>[] ver;
     public static NonogramBoard nonogramBoard;
-
-    static Random rand = new Random();
 
     static void removeZerosInNums() {
         List<Integer> zeroList = new ArrayList<>();
@@ -64,12 +61,23 @@ public class Var {
     static String getInfoMessage(Solver solver) {
         if (solver.isSolved()) {
             if (solver.stepsSCP.isEmpty()) {
-                return "Nonogram has exactly 1 solution";
+                return "This nonogram has exactly 1 solution";
             } else {
-                return "Nonogram may have more than 1 solution";
+                return "This nonogram may have more than 1 solution";
             }
         } else {
-            return "Nonogram have no solution";
+            return "This nonogram has no solution";
         }
+    }
+
+    static String getErrorMessage(int error) {
+        if (error > 0) {
+            if (error == 1) {
+                return "A sum of the upper numbers is different than a sum of numbers on the left";
+            } else if (error == 2) {
+                return "There is line that is impossible to mark with this size of nonogram";
+            }
+        }
+        return "";
     }
 }

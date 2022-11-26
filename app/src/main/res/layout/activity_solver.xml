@@ -19,11 +19,11 @@
         app:numberColor="#000000"
 
         app:fieldFilledColor="#000000"
-        app:fieldFilledNewColor="#FFFF00"
+        app:fieldFilledNewColor="#00FF00"
         app:fieldEmptyNewColor="#991111"
         app:fieldEmptyColor="#999999"
         app:fieldUnknownColor="#FFFFFF"
-        app:stepLineColor="#00FF00"/>
+        app:stepLineColor="#FFFF00"/>
 
     <Button
         android:id="@+id/begin"
