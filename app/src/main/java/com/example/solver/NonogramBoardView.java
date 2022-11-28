@@ -3,6 +3,7 @@ package com.example.solver;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -43,6 +44,7 @@ public class NonogramBoardView extends View {
     private final Paint StepLinePaint = new Paint();
     private final Paint HelpLinePaint = new Paint();
     private final Paint NumberPaint = new Paint();
+    private final Paint SymbolPaint = new Paint();
     private final Paint backgroundPaint = new Paint();
     private final Paint fieldPaint = new Paint();
 
@@ -59,16 +61,16 @@ public class NonogramBoardView extends View {
         NUMMAX = Math.max(Var.nonogramBoard.longestHorizontalNumbers(), Var.nonogramBoard.longestVerticalNumbers());
 
         try {
-            mainLineColor = a.getInteger(R.styleable.NonogramBoardView_mainLineColor, 0);
-            boardColor = a.getInteger(R.styleable.NonogramBoardView_boardColor, 0);
-            boardColor2 = a.getInteger(R.styleable.NonogramBoardView_boardColor2, 0);
-            numberColor = a.getInteger(R.styleable.NonogramBoardView_numberColor, 0);
-            fieldFilledColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledColor, 0);
-            fieldFilledNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledNewColor, 0);
-            fieldEmptyColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyColor, 0);
-            fieldEmptyNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyNewColor, 0);
-            fieldUnknownColor = a.getInteger(R.styleable.NonogramBoardView_fieldUnknownColor, 0);
-            stepLineColor = a.getInteger(R.styleable.NonogramBoardView_stepLineColor, 0);
+            mainLineColor = a.getInteger(R.styleable.NonogramBoardView_mainLineColor, R.color.mainLineColor);
+            boardColor = a.getInteger(R.styleable.NonogramBoardView_boardColor, R.color.boardColor);
+            boardColor2 = a.getInteger(R.styleable.NonogramBoardView_boardColor2, R.color.boardColor2);
+            numberColor = a.getInteger(R.styleable.NonogramBoardView_numberColor, R.color.numberColor);
+            fieldFilledColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledColor, R.color.fieldFilledColor);
+            fieldFilledNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldFilledNewColor, R.color.fieldFilledColor);
+            fieldEmptyColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyColor, R.color.fieldEmptyColor);
+            fieldEmptyNewColor = a.getInteger(R.styleable.NonogramBoardView_fieldEmptyNewColor, R.color.fieldEmptyNewColor);
+            fieldUnknownColor = a.getInteger(R.styleable.NonogramBoardView_fieldUnknownColor, R.color.fieldUnknownColor);
+            stepLineColor = a.getInteger(R.styleable.NonogramBoardView_stepLineColor, R.color.stepLineColor);
             customizable = a.getBoolean(R.styleable.NonogramBoardView_customizable, false);
         } finally {
             a.recycle();
@@ -184,6 +186,16 @@ public class NonogramBoardView extends View {
         NumberPaint.setStyle(Paint.Style.FILL);
     }
 
+    private void symbolPaintSet(int type) {
+        int[] color = new int[]{Color.BLACK, Color.WHITE, fieldFilledColor, Color.WHITE, Color.BLACK};
+        //int[] color = new int[]{boardColor, boardColor2, fieldFilledColor, fieldFilledNewColor, fieldEmptyNewColor};
+        SymbolPaint.setTextSize(fieldSide * 0.7f);
+        //SymbolPaint.setColor((color[type + 2] * 2 + Color.BLACK + Color.WHITE) / 4);
+        SymbolPaint.setColor(color[type + 2]);
+        SymbolPaint.setAntiAlias(true);
+        SymbolPaint.setStyle(Paint.Style.FILL);
+    }
+
     private void backgroundPaintSet(int style) {
         int[] color = new int[]{boardColor, boardColor2, fieldFilledColor, fieldFilledNewColor, fieldEmptyNewColor};
         backgroundPaint.setColor(color[style]);
@@ -191,9 +203,9 @@ public class NonogramBoardView extends View {
         backgroundPaint.setStyle(Paint.Style.FILL);
     }
 
-    private void fieldPaintSet(int style) {
+    private void fieldPaintSet(int type) {
         int[] color = new int[]{fieldEmptyNewColor, fieldEmptyColor, fieldUnknownColor, fieldFilledColor, fieldFilledNewColor};
-        fieldPaint.setColor(color[style + 2]);
+        fieldPaint.setColor(color[type + 2]);
         fieldPaint.setAntiAlias(true);
         fieldPaint.setStyle(Paint.Style.FILL);
     }
@@ -214,6 +226,13 @@ public class NonogramBoardView extends View {
     private void drawDebug(Canvas canvas) {
         backgroundPaintSet(4);
         canvas.drawRect(0, 0, getWidth(), getHeight(), backgroundPaint);
+    }
+
+    private void drawSymbol(Canvas canvas, int type, int x1, int y1) {
+        String[] symbol = new String[]{"✖", "✖", " ", "✔", "✔"};
+        String text = symbol[type + 2];
+        NumberPaint.getTextBounds(text, 0, text.length(), rect);
+        canvas.drawText(text, x1 + (fieldSide - NumberPaint.measureText(text)) / 2 + skipDist()[0], y1 + fieldSide - (fieldSide - rect.height()) / 2 + skipDist()[1], SymbolPaint);
     }
 
     private void drawNumbers(Canvas canvas) {
@@ -268,8 +287,14 @@ public class NonogramBoardView extends View {
         for (int i = 0; i < Var.Width(); i++) {
             for (int j = 0; j < Var.Height(); j++) {
                 fieldPaintSet(Var.nonogramBoard.board[i][j].type);
+
                 //fieldPaintSet(Var.rand.nextInt(5) - 2);
                 canvas.drawRect(i * fieldSide + skipDist(0), j * fieldSide + skipDist(1), (i + 1) * fieldSide + skipDist(0), (j + 1) * fieldSide + skipDist(1), fieldPaint);
+
+                if (Var.colorBlind && Var.nonogramBoard.board[i][j].type != 0) {
+                    symbolPaintSet(Var.nonogramBoard.board[i][j].type);
+                    drawSymbol(canvas, Var.nonogramBoard.board[i][j].type, i * fieldSide, j * fieldSide);
+                }
             }
         }
     }

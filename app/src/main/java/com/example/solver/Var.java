@@ -1,5 +1,7 @@
 package com.example.solver;
 
+import android.graphics.Color;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +23,8 @@ public class Var {
     public static List<Integer>[] hor;
     public static List<Integer>[] ver;
     public static NonogramBoard nonogramBoard;
+
+    public static boolean colorBlind = true;
 
     static void removeZerosInNums() {
         List<Integer> zeroList = new ArrayList<>();

@@ -26,6 +26,9 @@ import org.opencv.android.OpenCVLoader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
+import solver.NonogramBoard;
 
 public class FromFileActivity extends AppCompatActivity {
     Button buttonLoad;
@@ -80,27 +83,59 @@ public class FromFileActivity extends AppCompatActivity {
                 Bitmap rotatedBitmap = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
 
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
-                Scanner.GetFinalFrame(rotatedBitmap);
+                //Bitmap endBitmap = Scanner.GetFinalFrame(rotatedBitmap);
+                Bitmap[] bitArr = new Bitmap[1];
+                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr);
+                rotatedBitmap = bitArr[0];
 
-                Frame frame = new Frame.Builder().setBitmap(rotatedBitmap).build();
-                SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-                List<TextBlock> textBlockList = new ArrayList();
-                for (int i = 0; i < textBlockSpareArray.size(); i++) {
-                    textBlockList.add(textBlockSpareArray.valueAt(i));
+                List<List<Integer>>[] numList = Scanner.getNums(rotatedBitmap, cords, this);
+
+                //rotatedBitmap = Scanner.test(rotatedBitmap, cords, this);
+
+/*                String str = "NUM1 " + cords[0].size() + " " + cords[1].size() + "\n";
+                for (List<Integer> list : numList[0]) {
+                    for (int num : list) {
+                        str += Integer.toString(num);
+                    }
+                    str += "\n";
+                }
+                str += "\n";
+                str += "NUM2";
+                for (List<Integer> list : numList[1]) {
+                    for (int num : list) {
+                        str += Integer.toString(num);
+                    }
+                    str += "\n";
+                }
+                textView.setText(str);*/
+
+                if (!numList[0].isEmpty() && !numList[1].isEmpty()) {
+                    List<Integer>[] vnum = new List[numList[0].size()];
+                    vnum = numList[0].toArray(vnum);
+                    List<Integer>[] hnum = new List[numList[1].size()];
+                    hnum = numList[1].toArray(hnum);
+
+                    Intent intent = new Intent(FromFileActivity.this, PreSolverActivity.class);
+                    Var.hor = hnum;
+                    Var.ver = vnum;
+                    Var.nonogramBoard = new NonogramBoard(hnum, vnum);
+                    Var.width = 5;
+                    Var.height = 5;
+                    //Var.blankNonogram();
+                    startActivity(intent);
+                    finish();
+                    return;
                 }
 
-                Scanner.clearDetectedNumbers(textBlockList);
-                //Bitmap tempBitmap = Bitmap.createScaledBitmap(bt, bt.getWidth(), bt.getHeight(), true);
-                Canvas canvas = new Canvas(rotatedBitmap);
+                //Scanner.clearDetectedNumbers(textBlockList);
+
+                //Draw
+                /*Canvas canvas = new Canvas(rotatedBitmap);
                 StringBuilder str = new StringBuilder();
                 for (TextBlock textBlock : textBlockList) {
                     str.append(textBlock.getValue()).append("\n");
                     Scanner.drawRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
-                }
-                //imageView.setImageBitmap(rotatedBitmap);
-                //imageView.draw(canvas);
-
-                textView.setText(str.toString());
+                }*/
 
                 imageView.setImageBitmap(rotatedBitmap);
                 //Image 2

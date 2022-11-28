@@ -19,7 +19,7 @@
         app:numberColor="#000000"
 
         app:fieldFilledColor="#000000"
-        app:fieldFilledNewColor="#00FF00"
+        app:fieldFilledNewColor="#119911"
         app:fieldEmptyNewColor="#991111"
         app:fieldEmptyColor="#999999"
         app:fieldUnknownColor="#FFFFFF"

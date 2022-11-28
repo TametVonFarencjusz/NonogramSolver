@@ -1,13 +1,18 @@
 package com.example.solver;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
+import android.util.Log;
+import android.util.SparseArray;
 
+import com.google.android.gms.vision.Frame;
 import com.google.android.gms.vision.text.TextBlock;
+import com.google.android.gms.vision.text.TextRecognizer;
 
 import org.opencv.android.CameraBridgeViewBase;
 import org.opencv.android.Utils;
@@ -21,48 +26,111 @@ import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Scanner {
-    public static void GetFinalFrame(Bitmap bitmap) {
-        Mat mat_rgba = new Mat(bitmap.getWidth(), bitmap.getHeight(), CvType.CV_8UC1);
-        Utils.bitmapToMat(bitmap, mat_rgba);
-        //Imgproc.resize(mat_rgba, mat_, new Size(1000, 1000));
+    public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
+        Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
+        bitmapOut = Bitmap.createScaledBitmap(bitmap, 1000, 1000, false);
+
+        int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
+
+        Mat mat_rgba = new Mat(bitmapOut.getWidth(), bitmapOut.getHeight(), CvType.CV_8UC1);
+        Utils.bitmapToMat(bitmapOut, mat_rgba);
         Mat mat_gray = new Mat();
         Imgproc.cvtColor(mat_rgba, mat_gray, Imgproc.COLOR_RGBA2GRAY);
 
-        //Mat horizontalStructure = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(1,1));
-        //Imgproc.erode(mat_gray, mat_gray, horizontalStructure);
-
         Mat edges = new Mat();
-        Imgproc.threshold(mat_gray, edges, 127, 255, Imgproc.THRESH_BINARY);
-        //edges,mat_gray  = cv2.threshold(127, 255, Imgproc.THRESH_BINARY);
+        Imgproc.threshold(mat_gray, edges, 100, 255, Imgproc.THRESH_BINARY);
 
         Imgproc.Canny(edges, edges, 60, 60 * 3, 3, false);
 
-        //Mat cannyColor = edges.clone();
+        Mat clearColor = mat_gray.clone();
         //Imgproc.cvtColor(edges, cannyColor, Imgproc.COLOR_GRAY2BGR);
-        //Imgproc.threshold(cannyColor, cannyColor, -1, 255, Imgproc.THRESH_BINARY);
+        Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
 
-/*        Mat lines = new Mat();
-        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 150);
+        Mat lines = new Mat();
+        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 200, 500, 10);
+
+/*        lines = np.reshape(lines, (-1, 2));
+
+        List horizontal_lines_rho = new ArrayList();
+        List horizontal_lines_theta = new ArrayList();
+        List vertical_lines_rho = new ArrayList();
+        List vertical_lines_theta = new ArrayList();
+
+        //for rho, theta in lines:
+        for (int i = 0; i < lines.; i++) {
+            if (theta < 20 * Math.PI / 180 || theta > 160 * Math.PI / 180) {
+                horizontal_lines_rho.add(rho);
+            .add(theta);
+            } else if (70 * Math.PI / 180 < theta && theta < 110 * Math.PI / 180) {
+                vertical_lines_rho.add(rho);
+                vertical_lines_theta.add(theta);
+            }
+        }
+
+        //if not len (horizontal_lines) or not len (vertical_lines):  return []
+
+        List intersection_points = new ArrayList();
+        for (Object r_hor : horizontal_lines_rho) {
+            for (Object th_hor : horizontal_lines_theta) {
+                for (Object r_ver : vertical_lines_rho) {
+                    for (Object th_ver : vertical_lines_theta) {
+                        a = np.array([[np.cos(th_hor), np.sin(th_hor)], [np.cos(th_ver), np.sin(th_ver)]]);
+                        b = np.array([r_hor, r_ver]);
+                        intersection_point = np.linalg.solve(a, b);
+                        intersection_points.append(intersection_point);
+        }}}}
+
+        //if not intersection_points: return []
+
+        dists = spatial.distance.pdist(intersection_points)
+        single_linkage = cluster.hierarchy.single(dists)
+        flat_clusters = cluster.hierarchy.fcluster(single_linkage, 15, 'distance')
+        cluster_dict = defaultdict(list)
+        for i in range(len(flat_clusters)):
+        cluster_dict[flat_clusters[i]].append(intersection_points[i])
+        cluster_values = cluster_dict.values()
+        clusters = map(lambda arr:(np.mean(np.array(arr)[:,0]),np.mean(np.array(arr)[:,1])),
+        cluster_values)
+
+        clusters = sorted(list(clusters), key = lambda k:k[1])
+
+        for n in range(9):
+        clusters[9 * n:9 * (n + 1)] =sorted(clusters[9 * n:9 * (n + 1)],key = lambda k:
+        k[0])
+
+        return clusters*/
+        int maxAngle = 10;
         for (int i = 0; i < lines.rows(); i++) {
             double[] data = lines.get(i, 0);
             double rho = data[0];
             double theta = data[1];
-            double a = Math.cos(theta);
-            double b = Math.sin(theta);
-            double x0 = a * rho;
-            double y0 = b * rho;
-            //Drawing lines on the image
-            Point pt1 = new Point();
-            Point pt2 = new Point();
-            pt1.x = Math.round(x0 + 1000 * (-b));
-            pt1.y = Math.round(y0 + 1000 * (a));
-            pt2.x = Math.round(x0 - 1000 * (-b));
-            pt2.y = Math.round(y0 - 1000 * (a));
-            Imgproc.line(cannyColor, pt1, pt2, new Scalar(0, 0, 255), 3);
-        }*/
+            if ((theta < maxAngle * Math.PI / 180 || theta > (180 - maxAngle) * Math.PI / 180) || ((90 - maxAngle) * Math.PI / 180 < theta && theta < (90 + maxAngle) * Math.PI / 180)) {
+                //if (theta == 90 * Math.PI / 180) {
+                double a = Math.cos(theta);
+                double b = Math.sin(theta);
+                double x0 = a * rho;
+                double y0 = b * rho;
+                //Drawing lines on the image
+                Point pt1 = new Point();
+                Point pt2 = new Point();
+                pt1.x = Math.round(x0 + lineLen * (-b));
+                pt1.y = Math.round(y0 + lineLen * (a));
+                pt2.x = Math.round(x0 - lineLen * (-b));
+                pt2.y = Math.round(y0 - lineLen * (a));
+                Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 3);
+            }
+        }
+
+        Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
+        Imgproc.erode(clearColor, clearColor, kernel);
+        Imgproc.erode(clearColor, clearColor, kernel);
+
+        Imgproc.dilate(clearColor, clearColor, kernel);
+        Imgproc.dilate(clearColor, clearColor, kernel);
 
         //Imgproc.threshold(mat_gray, mat_gray, 127, 255, Imgproc.THRESH_BINARY);
         //Imgproc.adaptiveThreshold(mat_gray, mat_gray, 200, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 13, 12);
@@ -75,12 +143,121 @@ public class Scanner {
 
         //Corners
         MatOfPoint corners = new MatOfPoint();
-        Imgproc.goodFeaturesToTrack(mat_gray, corners, 200, 0.01, 30, new Mat(), 3, false, 0.04);
+        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50, new Mat(), 3, false, 0.04);
         Point[] cornersArr = corners.toArray();
         for (int i = 0; i < corners.rows(); i++) {
-            Imgproc.circle(mat_rgba, cornersArr[i], 10, new Scalar(0, 255, 0), 2);
+            Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
         }
-        Utils.matToBitmap(mat_rgba, bitmap);
+        Utils.matToBitmap(mat_gray, bitmapOut);
+
+        List<Integer>[] cordArray = new ArrayList[2];
+
+        List<Integer> xCord = new ArrayList<>();
+        for (int c = 0; c < corners.rows(); c++) {
+            xCord.add((int) cornersArr[c].x);
+        }
+        List<Integer> xCordUpgraded = getBest(xCord, 6);
+
+        List<Integer> yCord = new ArrayList<>();
+        for (int c = 0; c < corners.rows(); c++) {
+            yCord.add((int) cornersArr[c].y);
+        }
+        List<Integer> yCordUpgraded = getBest(xCord, 6);
+        cordArray[0] = xCordUpgraded;
+        cordArray[1] = yCordUpgraded;
+
+        bitArr[0] = bitmapOut;
+        return cordArray;
+    }
+
+    public static List<Integer> getBest(List<Integer> list, int count) {
+        Collections.sort(list);
+        List<Integer> newList = new ArrayList<>();
+
+        for (int i = 0; i < 6; i++) {
+            int mean = 0;
+            for (int c = 0; c < count; c++) {
+                mean += list.get(i * count + c);
+            }
+            mean /= count;
+            newList.add(mean);
+        }
+        return newList;
+    }
+
+    public static List<List<Integer>>[] getNums(Bitmap bitmap, List<Integer>[] cords, Context sth) {
+        List<List<Integer>>[] numArray = new ArrayList[2];
+        numArray[0] = new ArrayList<>();
+        numArray[1] = new ArrayList<>();
+
+        TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
+
+        for (int i = 0; i < cords[0].size() - 1; i++) {
+            Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(0));
+
+            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            List tbList = SparseArrayToList(textBlockSpareArray);
+
+            List<Integer> localList = new ArrayList<>();
+            addNum(localList, tbList);
+            numArray[0].add(localList);
+        }
+
+        for (int i = 0; i < cords[1].size() - 1; i++) {
+            Bitmap localBitmap = Bitmap.createBitmap(bitmap, 0, cords[1].get(i), cords[0].get(0), cords[1].get(i + 1) - cords[1].get(i));
+
+            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            List tbList = SparseArrayToList(textBlockSpareArray);
+
+            List<Integer> localList = new ArrayList<>();
+            addNum(localList, tbList);
+            numArray[1].add(localList);
+        }
+
+        return numArray;
+    }
+
+    public static Bitmap test(Bitmap bitmap, List<Integer>[] cords, Context sth) {
+        List<List<Integer>>[] numArray = new ArrayList[2];
+        numArray[0] = new ArrayList<>();
+        numArray[1] = new ArrayList<>();
+
+        TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
+
+        for (int i = 0; i < cords[0].size(); i++) {
+            Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(0));
+            return localBitmap;
+        }
+        return bitmap;
+
+    }
+
+    public static void addNum(List<Integer> listOut, List<TextBlock> listText) {
+        clearDetectedNumbers(listText);
+        for (TextBlock tb : listText) {
+            String str = tb.getValue();
+            str = str.replace("\n", " ");
+            str = str.replace("|", " ");
+
+            String[] strings = str.split(" ");
+            for (String numString : strings) {
+                try {
+                    listOut.add(Integer.parseInt(numString));
+                    //temp += numString + "\n";
+                    Log.d("C3PO", numString);
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    public static List SparseArrayToList(SparseArray sparseArray) {
+        List list = new ArrayList();
+        for (int tb = 0; tb < sparseArray.size(); tb++) {
+            list.add(sparseArray.valueAt(tb));
+        }
+        return list;
     }
 
     public static void GetBetterFrame(Bitmap bitmap, Bitmap ret) {
@@ -166,7 +343,8 @@ public class Scanner {
         list.removeAll(l);
     }
 
-    public static void drawRectangle(Canvas canvas, android.graphics.Point p1, android.graphics.Point p2) {
+    public static void drawRectangle(Canvas canvas, android.graphics.Point
+            p1, android.graphics.Point p2) {
         Paint p = new Paint();
         p.setStyle(Paint.Style.FILL_AND_STROKE);
         p.setAntiAlias(true);
