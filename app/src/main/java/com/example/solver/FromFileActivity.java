@@ -4,19 +4,15 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
-import android.util.SparseArray;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.google.android.gms.vision.Frame;
-import com.google.android.gms.vision.text.TextBlock;
 import com.google.android.gms.vision.text.TextRecognizer;
 
 import org.opencv.android.BaseLoaderCallback;
@@ -24,9 +20,7 @@ import org.opencv.android.LoaderCallbackInterface;
 import org.opencv.android.OpenCVLoader;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import solver.NonogramBoard;
 
@@ -50,15 +44,6 @@ public class FromFileActivity extends AppCompatActivity {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, 3);
         });
-
-        /*Button buttonBack = findViewById(R.id.back);
-        buttonBack.setOnClickListener(view -> finish());*/
-
-        /*Button buttonRotate = findViewById(R.id.rotate);
-        buttonRotate.setOnClickListener(view -> finish());
-
-        Button buttonMirror = findViewById(R.id.mirror);
-        buttonMirror.setOnClickListener(view -> finish());*/
     }
 
     @Override
@@ -119,8 +104,6 @@ public class FromFileActivity extends AppCompatActivity {
                     Var.hor = hnum;
                     Var.ver = vnum;
                     Var.nonogramBoard = new NonogramBoard(hnum, vnum);
-                    Var.width = 5;
-                    Var.height = 5;
                     //Var.blankNonogram();
                     startActivity(intent);
                     finish();
@@ -147,27 +130,6 @@ public class FromFileActivity extends AppCompatActivity {
             }
         }
     }
-
-   /* private void setupButton() {
-        Button btnBack = findViewById(R.id.back);
-        btnBack.setOnClickListener(view -> finish());
-
-        Button btnNext = findViewById(R.id.next);
-        btnNext.setOnClickListener(view -> {
-            try {
-                Intent intent = new Intent(FromFileActivity.this, PreSolverActivity.class);
-                startActivity(intent);
-                finish();
-            } catch (Exception e) {
-                if (Objects.equals(e.getMessage(), "0")) {
-                    toast.setText("Width and Height must be greater than 0");
-                    toast.show();
-                } else {
-                    toast.setText("Width and Height not set");
-                    toast.show();
-                }
-            }
-        });*/
 
     private final BaseLoaderCallback mLoaderCallback = new BaseLoaderCallback(this) {
         @Override

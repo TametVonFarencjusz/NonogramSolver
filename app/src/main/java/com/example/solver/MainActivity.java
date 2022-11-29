@@ -8,8 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 
 public class MainActivity extends AppCompatActivity {
-    Button buttonScan;
-    Button buttonFile;
+    Button buttonStart;
     Button buttonDebug;
 
 
@@ -18,20 +17,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        buttonScan = findViewById(R.id.scan);
-        buttonFile = findViewById(R.id.files);
+        buttonStart = findViewById(R.id.start);
         buttonDebug = findViewById(R.id.debug);
 
         setupButtons();
     }
 
     private void setupButtons() {
-        buttonScan.setOnClickListener(view -> {
+        buttonStart.setOnClickListener(view -> {
             Intent intent = new Intent(MainActivity.this, PreCameraActivity.class);
-            startActivity(intent);
-        });
-        buttonFile.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, FromFileActivity.class);
             startActivity(intent);
         });
         buttonDebug.setOnClickListener(view -> {

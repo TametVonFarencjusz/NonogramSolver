@@ -25,6 +25,8 @@ import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -33,6 +35,8 @@ public class Scanner {
     public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
         bitmapOut = Bitmap.createScaledBitmap(bitmap, 1000, 1000, false);
+        Bitmap bitmap2 = Bitmap.createScaledBitmap(bitmap, 1000, 1000, false);
+
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -43,6 +47,8 @@ public class Scanner {
 
         Mat edges = new Mat();
         Imgproc.threshold(mat_gray, edges, 100, 255, Imgproc.THRESH_BINARY);
+
+
 
         Imgproc.Canny(edges, edges, 60, 60 * 3, 3, false);
 
@@ -128,6 +134,8 @@ public class Scanner {
         Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
         Imgproc.erode(clearColor, clearColor, kernel);
         Imgproc.erode(clearColor, clearColor, kernel);
+
+        //saveMat(clearColor, bitmap2);
 
         Imgproc.dilate(clearColor, clearColor, kernel);
         Imgproc.dilate(clearColor, clearColor, kernel);
@@ -219,21 +227,6 @@ public class Scanner {
         return numArray;
     }
 
-    public static Bitmap test(Bitmap bitmap, List<Integer>[] cords, Context sth) {
-        List<List<Integer>>[] numArray = new ArrayList[2];
-        numArray[0] = new ArrayList<>();
-        numArray[1] = new ArrayList<>();
-
-        TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
-
-        for (int i = 0; i < cords[0].size(); i++) {
-            Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(0));
-            return localBitmap;
-        }
-        return bitmap;
-
-    }
-
     public static void addNum(List<Integer> listOut, List<TextBlock> listText) {
         clearDetectedNumbers(listText);
         for (TextBlock tb : listText) {
@@ -244,10 +237,12 @@ public class Scanner {
             String[] strings = str.split(" ");
             for (String numString : strings) {
                 try {
-                    listOut.add(Integer.parseInt(numString));
+                    int num = Integer.parseInt(numString);
+                    listOut.add(num);
                     //temp += numString + "\n";
                     Log.d("C3PO", numString);
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
         }
     }
@@ -343,8 +338,7 @@ public class Scanner {
         list.removeAll(l);
     }
 
-    public static void drawRectangle(Canvas canvas, android.graphics.Point
-            p1, android.graphics.Point p2) {
+    public static void drawRectangle(Canvas canvas, android.graphics.Point p1, android.graphics.Point p2) {
         Paint p = new Paint();
         p.setStyle(Paint.Style.FILL_AND_STROKE);
         p.setAntiAlias(true);
@@ -373,4 +367,18 @@ public class Scanner {
         canvas.drawBitmap(dis, 0, 0, paint);
         return dis;
     }
+
+/*    static int counter;
+    private static void saveMat(Mat pat, Bitmap bitmap2) {
+        Utils.matToBitmap(pat, bitmap2);
+        try {
+            FileOutputStream fileOutputStream = new FileOutputStream("/storage/Nonogram" + counter);
+            bitmap2.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream);
+            fileOutputStream.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+            Log.d("R2D2", e.getMessage());
+        }
+        counter++;
+    }*/
 }

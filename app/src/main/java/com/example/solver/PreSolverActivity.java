@@ -15,12 +15,11 @@ import solver.NonogramBoard;
 import solver.Solver;
 
 public class PreSolverActivity extends AppCompatActivity {
-    boolean change = false;
+    boolean change;
 
     NonogramBoardView nonogramView;
     Button buttonBack;
     Button buttonNext;
-    Button buttonScan;
     Button buttonRemove;
     EditText editText;
 
@@ -32,9 +31,10 @@ public class PreSolverActivity extends AppCompatActivity {
         nonogramView = findViewById(R.id.nonogramBoard);
         buttonBack = findViewById(R.id.back);
         buttonNext = findViewById(R.id.next);
-        buttonScan = findViewById(R.id.scan);
         buttonRemove = findViewById(R.id.remove);
         editText = findViewById(R.id.edit);
+
+        change();
 
         setupButtons();
         setupEditText();
@@ -73,12 +73,6 @@ public class PreSolverActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             }
-        });
-
-        buttonScan.setOnClickListener(view -> {
-            Intent intent = new Intent(PreSolverActivity.this, PreCameraActivity.class);
-            startActivity(intent);
-            finish();
         });
 
         buttonRemove.setOnClickListener(view -> {
