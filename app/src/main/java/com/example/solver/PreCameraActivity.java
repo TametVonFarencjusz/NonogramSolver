@@ -70,8 +70,11 @@ public class PreCameraActivity extends AppCompatActivity {
                 Var.width = Integer.parseInt(String.valueOf(widthET.getText()));
                 Var.height = Integer.parseInt(String.valueOf(heightET.getText()));
                 if (Var.width <= 0 || Var.height <= 0) throw new Exception("0");
-                Intent intent = new Intent(PreCameraActivity.this, ScanCameraActivity.class);
-                startActivity(intent);
+                /*Intent intent = new Intent(PreCameraActivity.this, ScanCameraActivity.class);
+                startActivity(intent);*/
+                //Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                startActivityForResult(intent, 100);
             } catch (Exception e) {
                 showAlert(e);
             }
@@ -94,11 +97,14 @@ public class PreCameraActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && data != null) {
-            Uri selectedImage = data.getData();
             try {
-                Bitmap bitmap = MediaStore.Images.Media.getBitmap(
-                        this.getContentResolver(),
-                        selectedImage);
+                Bitmap bitmap;
+                if (requestCode == 3) {
+                    Uri selectedImage = data.getData();
+                    bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), selectedImage);
+                } else {
+                    bitmap = (Bitmap) (data.getExtras().get("data"));
+                }
 
                 Matrix matrix = new Matrix();
                 matrix.postRotate(0);

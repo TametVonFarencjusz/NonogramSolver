@@ -21,7 +21,7 @@ public class DebugActivity extends AppCompatActivity {
 
         button.setOnClickListener(view -> {
             int magicNumber = Integer.parseInt(editText.getText().toString());
-            if (magicNumber >= 96 && magicNumber <= 98) {
+            if (magicNumber >= 96 && magicNumber <= 99) {
                 if (magicNumber == 96) {
                     Var.width = 5;
                     Var.height = 5;
