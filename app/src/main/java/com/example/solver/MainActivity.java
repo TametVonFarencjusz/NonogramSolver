@@ -2,6 +2,7 @@ package com.example.solver;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
     Button buttonStart;
     Button buttonDebug;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,6 +21,8 @@ public class MainActivity extends AppCompatActivity {
         buttonDebug = findViewById(R.id.debug);
 
         setupButtons();
+
+        Log.d("Gonk", "(happy beeping)");
     }
 
     private void setupButtons() {

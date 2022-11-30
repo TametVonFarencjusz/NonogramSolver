@@ -12,17 +12,11 @@ import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import com.google.android.gms.vision.text.TextRecognizer;
 
 import org.opencv.android.BaseLoaderCallback;
 import org.opencv.android.LoaderCallbackInterface;
 import org.opencv.android.OpenCVLoader;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
@@ -31,7 +25,6 @@ import solver.NonogramBoard;
 public class PreCameraActivity extends AppCompatActivity {
     EditText widthET;
     EditText heightET;
-    Toast toast;
     Button buttonBack;
     Button buttonScan;
     Button buttonLoad;
@@ -49,11 +42,10 @@ public class PreCameraActivity extends AppCompatActivity {
         setupButtons();
         widthET = findViewById(R.id.widthET);
         heightET = findViewById(R.id.heightET);
-        toast = Toast.makeText(PreCameraActivity.this, "", Toast.LENGTH_SHORT);
     }
 
     private void showAlert(Exception e) {
-        String str = "";
+        String str;
         if (Objects.equals(e.getMessage(), "0")) {
             str = "Width and Height must be greater than 0";
         } else {
@@ -89,9 +81,7 @@ public class PreCameraActivity extends AppCompatActivity {
                 Var.width = Integer.parseInt(String.valueOf(widthET.getText()));
                 Var.height = Integer.parseInt(String.valueOf(heightET.getText()));
                 if (Var.width <= 0 || Var.height <= 0) throw new Exception("0");
-                //Intent intent = new Intent(PreCameraActivity.this, FromFileActivity.class);
-                //startActivity(intent);
-                //finish();
+
                 Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                 startActivityForResult(intent, 3);
             } catch (Exception e) {
@@ -132,11 +122,12 @@ public class PreCameraActivity extends AppCompatActivity {
                     Intent intent = new Intent(PreCameraActivity.this, PreSolverActivity.class);
                     Var.hor = hnum;
                     Var.ver = vnum;
+                    Var.betterNonogram();
                     Var.nonogramBoard = new NonogramBoard(hnum, vnum);
                     startActivity(intent);
                 }
-            } catch (IOException e) {
-                e.printStackTrace();
+            } catch (Exception e) {
+                Log.d("R2D2", e.getMessage());
             }
         }
     }

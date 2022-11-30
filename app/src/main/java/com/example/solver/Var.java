@@ -1,6 +1,7 @@
 package com.example.solver;
 
 import android.graphics.Color;
+import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,36 @@ public class Var {
         nonogramBoard = new NonogramBoard(hor, ver);
     }
 
+    public static boolean betterNonogram() {
+        Log.d("BB-8", "ON AIR");
+        boolean change = false;
+        for (int i = 0; i < hor.length; i++) {
+            int sum = sum(hor[i]);
+            int count = hor[i].size();
+            for (int n = 0; n < count; n++) {
+                int num = hor[i].get(n);
+                if (sum + count > width && num > 10) {
+                    int numNext = num % 10;
+                    int numNew = (num - numNext) / 10;
+                    hor[i].set(n, numNew);
+                    hor[i].add(n + 1, numNext);
+                    change = true;
+                    Log.d("BB-8", "new: " + numNew + " next: " + numNext);
+                    if (num >= 100) i--;
+                }
+            }
+        }
+        return change;
+    }
+
+    private static int sum(List<Integer> list) {
+        int total = 0;
+        for (int n : list) {
+            total += n;
+        }
+        return total;
+    }
+
     static String getInfoMessage(Solver solver) {
         if (solver.isSolved()) {
             if (solver.stepsSCP.isEmpty()) {
@@ -85,3 +116,10 @@ public class Var {
         return "";
     }
 }
+
+//Droids
+//Gonk - Start message
+//C3PO - Loaded numbers
+//R2D2 - Exception nonogram loading
+//BB-8 - Better Nonogram
+//R4-17P -

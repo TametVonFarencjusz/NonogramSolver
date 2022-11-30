@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
@@ -13,6 +14,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.google.android.gms.vision.text.TextBlock;
 import com.google.android.gms.vision.text.TextRecognizer;
 
 import org.opencv.android.BaseLoaderCallback;
@@ -20,15 +22,20 @@ import org.opencv.android.LoaderCallbackInterface;
 import org.opencv.android.OpenCVLoader;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import solver.NonogramBoard;
 
 public class FromFileActivity extends AppCompatActivity {
     Button buttonLoad;
+    Button buttonNext;
     TextView textView;
     ImageView imageView;
     ImageView imageView2;
+
+    List<Bitmap> bitList = new ArrayList<Bitmap>();
+    int counter = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +43,7 @@ public class FromFileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_from_file);
 
         buttonLoad = findViewById(R.id.load);
+        buttonNext = findViewById(R.id.next);
         textView = findViewById(R.id.text);
         imageView = findViewById(R.id.imageView);
         imageView2 = findViewById(R.id.imageView2);
@@ -43,6 +51,19 @@ public class FromFileActivity extends AppCompatActivity {
         buttonLoad.setOnClickListener(view -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, 3);
+        });
+
+        buttonNext.setOnClickListener(view -> {
+            if (!bitList.isEmpty()) {
+                //textView.setText(Integer.toString(bitList.size()));
+                if (counter < bitList.size()) {
+                    //Canvas canvas = new Canvas(bitList.get(counter));
+                    imageView.setImageBitmap(bitList.get(counter));
+                    counter++;
+                } else {
+                    counter = 0;
+                }
+            }
         });
     }
 
@@ -69,64 +90,17 @@ public class FromFileActivity extends AppCompatActivity {
 
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
                 //Bitmap endBitmap = Scanner.GetFinalFrame(rotatedBitmap);
-                Bitmap[] bitArr = new Bitmap[1];
-                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr);
-                rotatedBitmap = bitArr[0];
 
-                List<List<Integer>>[] numList = Scanner.getNums(rotatedBitmap, cords, this);
-
-                //rotatedBitmap = Scanner.test(rotatedBitmap, cords, this);
-
-/*                String str = "NUM1 " + cords[0].size() + " " + cords[1].size() + "\n";
-                for (List<Integer> list : numList[0]) {
-                    for (int num : list) {
-                        str += Integer.toString(num);
-                    }
-                    str += "\n";
-                }
-                str += "\n";
-                str += "NUM2";
-                for (List<Integer> list : numList[1]) {
-                    for (int num : list) {
-                        str += Integer.toString(num);
-                    }
-                    str += "\n";
-                }
-                textView.setText(str);*/
-
-                if (!numList[0].isEmpty() && !numList[1].isEmpty()) {
-                    List<Integer>[] vnum = new List[numList[0].size()];
-                    vnum = numList[0].toArray(vnum);
-                    List<Integer>[] hnum = new List[numList[1].size()];
-                    hnum = numList[1].toArray(hnum);
-
-                    Intent intent = new Intent(FromFileActivity.this, PreSolverActivity.class);
-                    Var.hor = hnum;
-                    Var.ver = vnum;
-                    Var.nonogramBoard = new NonogramBoard(hnum, vnum);
-                    //Var.blankNonogram();
-                    startActivity(intent);
-                    finish();
-                    return;
-                }
-
-                //Scanner.clearDetectedNumbers(textBlockList);
+                Scanner.TEST(rotatedBitmap, bitList);
 
                 //Draw
-                /*Canvas canvas = new Canvas(rotatedBitmap);
-                StringBuilder str = new StringBuilder();
-                for (TextBlock textBlock : textBlockList) {
-                    str.append(textBlock.getValue()).append("\n");
-                    Scanner.drawRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
-                }*/
 
-                imageView.setImageBitmap(rotatedBitmap);
                 //Image 2
-                rotatedBitmapOriginal = Scanner.convertToGrey(rotatedBitmapOriginal, rotatedBitmapOriginal);
-                Scanner.GetBetterFrame(rotatedBitmapOriginal, rotatedBitmapOriginal);
+                //rotatedBitmapOriginal = Scanner.convertToGrey(rotatedBitmapOriginal, rotatedBitmapOriginal);
+                //Scanner.GetBetterFrame(rotatedBitmapOriginal, rotatedBitmapOriginal);
                 //imageView2.setImageBitmap(rotatedBitmapOriginal);
-            } catch (IOException e) {
-                e.printStackTrace();
+            } catch (Exception e) {
+                Log.d("R2D2", e.getMessage());
             }
         }
     }

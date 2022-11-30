@@ -19,14 +19,11 @@ import org.opencv.android.Utils;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfPoint;
-import org.opencv.core.MatOfPoint2f;
 import org.opencv.core.Point;
 import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.imgproc.Imgproc;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,9 +31,17 @@ import java.util.List;
 public class Scanner {
     public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
-        bitmapOut = Bitmap.createScaledBitmap(bitmap, 1000, 1000, false);
-        Bitmap bitmap2 = Bitmap.createScaledBitmap(bitmap, 1000, 1000, false);
-
+        double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
+        int dstWidth = bitmap.getWidth();
+        int dstHeight = bitmap.getHeight();
+        if (dstWidth > dstHeight) {
+            dstHeight = (int) (dstHeight * 1000 * scale / dstWidth);
+            dstWidth = (int) (1000 * scale);
+        } else {
+            dstWidth = (int) (dstWidth * 1000 * scale / dstHeight);
+            dstHeight = (int) (1000 * scale);
+        }
+        bitmapOut = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -48,12 +53,9 @@ public class Scanner {
         Mat edges = new Mat();
         Imgproc.threshold(mat_gray, edges, 100, 255, Imgproc.THRESH_BINARY);
 
-
-
         Imgproc.Canny(edges, edges, 60, 60 * 3, 3, false);
 
         Mat clearColor = mat_gray.clone();
-        //Imgproc.cvtColor(edges, cannyColor, Imgproc.COLOR_GRAY2BGR);
         Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
 
         Mat lines = new Mat();
@@ -109,13 +111,12 @@ public class Scanner {
         k[0])
 
         return clusters*/
-        int maxAngle = 10;
+        int maxAngle = 2;
         for (int i = 0; i < lines.rows(); i++) {
             double[] data = lines.get(i, 0);
             double rho = data[0];
             double theta = data[1];
             if ((theta < maxAngle * Math.PI / 180 || theta > (180 - maxAngle) * Math.PI / 180) || ((90 - maxAngle) * Math.PI / 180 < theta && theta < (90 + maxAngle) * Math.PI / 180)) {
-                //if (theta == 90 * Math.PI / 180) {
                 double a = Math.cos(theta);
                 double b = Math.sin(theta);
                 double x0 = a * rho;
@@ -140,14 +141,7 @@ public class Scanner {
         Imgproc.dilate(clearColor, clearColor, kernel);
         Imgproc.dilate(clearColor, clearColor, kernel);
 
-        //Imgproc.threshold(mat_gray, mat_gray, 127, 255, Imgproc.THRESH_BINARY);
         //Imgproc.adaptiveThreshold(mat_gray, mat_gray, 200, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 13, 12);
-
-        //Countours
-        /*List<MatOfPoint> contours = new ArrayList<>();
-        Mat hierarchy = new Mat();
-        Imgproc.findContours(mat_gray, contours, hierarchy, Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE);
-        Imgproc.drawContours(mat_rgba, contours, -1, new Scalar(255, 0, 255), 3);*/
 
         //Corners
         MatOfPoint corners = new MatOfPoint();
@@ -164,13 +158,13 @@ public class Scanner {
         for (int c = 0; c < corners.rows(); c++) {
             xCord.add((int) cornersArr[c].x);
         }
-        List<Integer> xCordUpgraded = getBest(xCord, 6);
+        List<Integer> xCordUpgraded = getBest(xCord, Var.width + 1);
 
         List<Integer> yCord = new ArrayList<>();
         for (int c = 0; c < corners.rows(); c++) {
             yCord.add((int) cornersArr[c].y);
         }
-        List<Integer> yCordUpgraded = getBest(xCord, 6);
+        List<Integer> yCordUpgraded = getBest(xCord, Var.height + 1);
         cordArray[0] = xCordUpgraded;
         cordArray[1] = yCordUpgraded;
 
@@ -182,7 +176,7 @@ public class Scanner {
         Collections.sort(list);
         List<Integer> newList = new ArrayList<>();
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < count; i++) {
             int mean = 0;
             for (int c = 0; c < count; c++) {
                 mean += list.get(i * count + c);
@@ -223,7 +217,6 @@ public class Scanner {
             addNum(localList, tbList);
             numArray[1].add(localList);
         }
-
         return numArray;
     }
 
@@ -368,17 +361,98 @@ public class Scanner {
         return dis;
     }
 
-/*    static int counter;
-    private static void saveMat(Mat pat, Bitmap bitmap2) {
-        Utils.matToBitmap(pat, bitmap2);
-        try {
-            FileOutputStream fileOutputStream = new FileOutputStream("/storage/Nonogram" + counter);
-            bitmap2.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream);
-            fileOutputStream.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-            Log.d("R2D2", e.getMessage());
+    //TEST for printing steps of image recognition
+    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList) {
+        Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
+        double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
+        int dstWidth = bitmap.getWidth();
+        int dstHeight = bitmap.getHeight();
+        if (dstWidth > dstHeight) {
+            dstHeight = (int) (dstHeight * 1000 * scale / dstWidth);
+            dstWidth = (int) (1000 * scale);
+        } else {
+            dstWidth = (int) (dstWidth * 1000 * scale / dstHeight);
+            dstHeight = (int) (1000 * scale);
         }
-        counter++;
-    }*/
+
+        bitmapOut = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
+        Bitmap bitmap2 = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
+
+        int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
+
+        Mat mat_rgba = new Mat(bitmapOut.getWidth(), bitmapOut.getHeight(), CvType.CV_8UC1);
+        Utils.bitmapToMat(bitmapOut, mat_rgba);
+        Mat mat_gray = new Mat();
+        Imgproc.cvtColor(mat_rgba, mat_gray, Imgproc.COLOR_RGBA2GRAY);
+
+        Utils.matToBitmap(mat_gray, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        Mat edges = new Mat();
+        Imgproc.threshold(mat_gray, edges, 100, 255, Imgproc.THRESH_BINARY);
+
+        Utils.matToBitmap(edges, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        Imgproc.Canny(edges, edges, 60, 60 * 3, 3, false);
+
+        Utils.matToBitmap(edges, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+
+        Mat clearColor = mat_gray.clone();
+        Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
+
+        Mat lines = new Mat();
+        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 200, 500, 10);
+
+        int maxAngle = 5;
+        for (int i = 0; i < lines.rows(); i++) {
+            double[] data = lines.get(i, 0);
+            double rho = data[0];
+            double theta = data[1];
+            if ((theta < maxAngle * Math.PI / 180 || theta > (180 - maxAngle) * Math.PI / 180) || ((90 - maxAngle) * Math.PI / 180 < theta && theta < (90 + maxAngle) * Math.PI / 180)) {
+                //if (theta == 90 * Math.PI / 180) {
+                double a = Math.cos(theta);
+                double b = Math.sin(theta);
+                double x0 = a * rho;
+                double y0 = b * rho;
+                //Drawing lines on the image
+                Point pt1 = new Point();
+                Point pt2 = new Point();
+                pt1.x = Math.round(x0 + lineLen * (-b));
+                pt1.y = Math.round(y0 + lineLen * (a));
+                pt2.x = Math.round(x0 - lineLen * (-b));
+                pt2.y = Math.round(y0 - lineLen * (a));
+                Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 3);
+            }
+        }
+
+        Utils.matToBitmap(clearColor, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
+        Imgproc.erode(clearColor, clearColor, kernel);
+        Imgproc.erode(clearColor, clearColor, kernel);
+
+        Utils.matToBitmap(clearColor, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        Imgproc.dilate(clearColor, clearColor, kernel);
+        Imgproc.dilate(clearColor, clearColor, kernel);
+
+        Utils.matToBitmap(clearColor, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        //Corners
+        MatOfPoint corners = new MatOfPoint();
+        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50, new Mat(), 3, false, 0.04);
+        Point[] cornersArr = corners.toArray();
+        for (int i = 0; i < corners.rows(); i++) {
+            Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
+        }
+
+        Utils.matToBitmap(mat_gray, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+    }
 }

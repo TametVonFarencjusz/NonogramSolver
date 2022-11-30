@@ -4,10 +4,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 public class DebugActivity extends AppCompatActivity {
     EditText editText;
@@ -22,9 +20,26 @@ public class DebugActivity extends AppCompatActivity {
         button = findViewById(R.id.button);
 
         button.setOnClickListener(view -> {
-            Tester.fillNonogram(Integer.parseInt(editText.getText().toString()));
-            Intent intent = new Intent(DebugActivity.this, SolverActivity.class);
-            startActivity(intent);
+            int magicNumber = Integer.parseInt(editText.getText().toString());
+            if (magicNumber >= 96 && magicNumber <= 98) {
+                if (magicNumber == 96) {
+                    Var.width = 5;
+                    Var.height = 5;
+                } else if (magicNumber == 97) {
+                    Var.width = 10;
+                    Var.height = 10;
+                } else if (magicNumber == 98) {
+                    Var.width = 20;
+                    Var.height = 20;
+                }
+                Intent intent = new Intent(DebugActivity.this, FromFileActivity.class);
+                startActivity(intent);
+            } else {
+                if (Tester.fillNonogram(magicNumber)) {
+                    Intent intent = new Intent(DebugActivity.this, SolverActivity.class);
+                    startActivity(intent);
+                }
+            }
         });
     }
 }

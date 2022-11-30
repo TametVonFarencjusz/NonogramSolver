@@ -1,0 +1,14 @@
+<resources>
+    <!-- Mode Preference -->
+    <string-array name="mode_entries">
+        <item>Default</item>
+        <item>Light mode</item>
+        <item>Dark mode</item>
+    </string-array>
+
+    <string-array name="mode_values">
+        <item>default</item>
+        <item>light_mode</item>
+        <item>dark_mode</item>
+    </string-array>
+</resources>

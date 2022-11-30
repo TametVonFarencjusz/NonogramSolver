@@ -8,19 +8,18 @@
     tools:layout_editor_absoluteX="1dp"
     tools:layout_editor_absoluteY="0dp">
 
-    <!--<Button
-        android:id="@+id/back"
+    <Button
+        android:id="@+id/next"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:text="@string/back"
+        android:text="@string/next"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.25"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.9"/>
 
-    <Button
+    <!--<Button
         android:id="@+id/next"
         android:layout_width="100dp"
         android:layout_height="wrap_content"

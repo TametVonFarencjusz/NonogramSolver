@@ -6,7 +6,7 @@ import java.util.List;
 import solver.NonogramBoard;
 
 public class Tester {
-    static void fillNonogram(int style) {
+    static boolean fillNonogram(int style) {
         if (style == 0) {
             Var.hor = new List[10];
             Var.ver = new List[10];
@@ -172,6 +172,9 @@ public class Tester {
             Var.ver[4].add(1);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
+        } else {
+            return false;
         }
+        return true;
     }
 }
