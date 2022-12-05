@@ -18,7 +18,7 @@ public class Var {
         return nonogramBoard.Height();
     }
 
-    public static final String version = "22B12";
+    public static final String version = "22C12";
     public static final String author = "Szymon Startek";
 
     public static int width;
@@ -68,6 +68,7 @@ public class Var {
 
     public static boolean betterNonogram() {
         Log.d("BB-8", "ON AIR");
+        //Horizontal
         boolean change = false;
         for (int i = 0; i < hor.length; i++) {
             int sum = sum(hor[i]);
@@ -80,7 +81,24 @@ public class Var {
                     hor[i].set(n, numNew);
                     hor[i].add(n + 1, numNext);
                     change = true;
-                    Log.d("BB-8", "new: " + numNew + " next: " + numNext);
+                    Log.d("BB-8", "Horizontal new: " + numNew + " next: " + numNext);
+                    if (num >= 100) i--;
+                }
+            }
+        }
+        //Vertical
+        for (int i = 0; i < ver.length; i++) {
+            int sum = sum(ver[i]);
+            int count = ver[i].size();
+            for (int n = 0; n < count; n++) {
+                int num = ver[i].get(n);
+                if (sum + count > height && num > 10) {
+                    int numNext = num % 10;
+                    int numNew = (num - numNext) / 10;
+                    ver[i].set(n, numNew);
+                    if (numNext != 1) ver[i].add(n + 1, numNext);
+                    change = true;
+                    Log.d("BB-8", "Vertical new: " + numNew + " next: " + numNext);
                     if (num >= 100) i--;
                 }
             }

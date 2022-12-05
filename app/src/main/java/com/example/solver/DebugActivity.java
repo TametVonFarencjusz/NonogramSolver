@@ -31,6 +31,9 @@ public class DebugActivity extends AppCompatActivity {
                 } else if (magicNumber == 98) {
                     Var.width = 20;
                     Var.height = 20;
+                } else if (magicNumber == 99) {
+                    Var.width = 3;
+                    Var.height = 5;
                 }
                 Intent intent = new Intent(DebugActivity.this, FromFileActivity.class);
                 startActivity(intent);

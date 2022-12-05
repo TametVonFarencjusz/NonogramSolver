@@ -131,17 +131,31 @@ public class PreCameraActivity extends AppCompatActivity {
                 }*/
                 //Censoring
                 Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
-                for (int x = 0; x < 3; x++) {
-                    for (int y = 0; y < 3; y++) {
+                int X = (Var.width + 1) >> 1;
+                int Y = (Var.height + 1) >> 1;
+                for (int x = 0; x < X; x++) {
+                    for (int y = 0; y < Y; y++) {
                         Canvas canvas = new Canvas(censoredBitmap);
-                        int width = censoredBitmap.getWidth()/3;
-                        int height = censoredBitmap.getHeight()/3;
+                        int width = censoredBitmap.getWidth()/X;
+                        int height = censoredBitmap.getHeight()/Y;
                         Bitmap rotatedBitmapTemp = Bitmap.createBitmap(bitmap, x * width, y * height, width, height, matrix, true);
                         Frame frame = new Frame.Builder().setBitmap(rotatedBitmapTemp).build();
                         SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
                         List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
                         for (TextBlock textBlock : listTB) {
                             Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], x * width, y * height);
+                        }
+                    }
+                }
+                //
+                {
+                    Canvas canvas = new Canvas(censoredBitmap);
+                    Frame frame = new Frame.Builder().setBitmap(censoredBitmap).build();
+                    SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+                    List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
+                    for (TextBlock textBlock : listTB) {
+                        if (textBlock.getValue().length() < 2) {
+                            Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], 0, 0);
                         }
                     }
                 }

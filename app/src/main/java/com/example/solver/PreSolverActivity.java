@@ -64,7 +64,7 @@ public class PreSolverActivity extends AppCompatActivity {
                 if (error > 0) {
                     showAlertInfo(error);
                 } else {
-                    buttonNext.setText(R.string.next);
+                    buttonNext.setText(R.string.solve);
                     change = false;
                 }
                 nonogramView.deselect();

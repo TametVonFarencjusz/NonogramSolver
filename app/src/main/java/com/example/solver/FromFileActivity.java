@@ -33,9 +33,10 @@ public class FromFileActivity extends AppCompatActivity {
     Button buttonLoad;
     Button buttonScan;
     Button buttonNext;
+    Button buttonPrev;
     TextView textView;
     ImageView imageView;
-    ImageView imageView2;
+    //ImageView imageView2;
 
     List<Bitmap> bitList = new ArrayList<Bitmap>();
     int counter = 0;
@@ -48,9 +49,10 @@ public class FromFileActivity extends AppCompatActivity {
         buttonLoad = findViewById(R.id.load);
         buttonScan = findViewById(R.id.scan);
         buttonNext = findViewById(R.id.next);
+        buttonPrev = findViewById(R.id.prev);
         textView = findViewById(R.id.text);
         imageView = findViewById(R.id.imageView);
-        imageView2 = findViewById(R.id.imageView2);
+        //imageView2 = findViewById(R.id.imageView2);
 
         buttonLoad.setOnClickListener(view -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
@@ -71,6 +73,21 @@ public class FromFileActivity extends AppCompatActivity {
                     counter++;
                 } else {
                     counter = 0;
+                    imageView.setImageBitmap(bitList.get(counter));
+                }
+            }
+        });
+
+        buttonPrev.setOnClickListener(view -> {
+            if (!bitList.isEmpty()) {
+                //textView.setText(Integer.toString(bitList.size()));
+                if (counter > 0) {
+                    //Canvas canvas = new Canvas(bitList.get(counter));
+                    counter--;
+                    imageView.setImageBitmap(bitList.get(counter));
+                } else {
+                    counter = bitList.size() - 1;
+                    imageView.setImageBitmap(bitList.get(counter));
                 }
             }
         });
@@ -99,6 +116,7 @@ public class FromFileActivity extends AppCompatActivity {
                 Bitmap rotatedBitmapSource = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
                 //Bitmap rotatedBitmapOriginal = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
                 Bitmap rotatedBitmap = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
+                Bitmap rotatedBitmap2 = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
                 Bitmap rotatedBitmap3 = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
 
 
@@ -113,17 +131,33 @@ public class FromFileActivity extends AppCompatActivity {
                 }
 
                 //
-                for (int x = 0; x < 3; x++) {
-                    for (int y = 0; y < 3; y++) {
+                if (true) {
+                    int X = (Var.width + 1) >> 1;
+                    int Y = (Var.height + 1) >> 1;
+                    for (int x = 0; x < X; x++) {
+                        for (int y = 0; y < Y; y++) {
+                            Canvas canvas = new Canvas(rotatedBitmap);
+                            int width = rotatedBitmap.getWidth() / X;
+                            int height = rotatedBitmap.getHeight() / Y;
+                            Bitmap rotatedBitmapTemp = Bitmap.createBitmap(bitmap, x * width, y * height, width, height, matrix, true);
+                            Frame frame = new Frame.Builder().setBitmap(rotatedBitmapTemp).build();
+                            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+                            List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
+                            for (TextBlock textBlock : listTB) {
+                                Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], x * width, y * height);
+                            }
+                        }
+                    }
+                    //LAst chance
+                    {
                         Canvas canvas = new Canvas(rotatedBitmap);
-                        int width = rotatedBitmap.getWidth()/3;
-                        int height = rotatedBitmap.getHeight()/3;
-                        Bitmap rotatedBitmapTemp = Bitmap.createBitmap(bitmap, x * width, y * height, width, height, matrix, true);
-                        Frame frame = new Frame.Builder().setBitmap(rotatedBitmapTemp).build();
+                        Frame frame = new Frame.Builder().setBitmap(rotatedBitmap).build();
                         SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
                         List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
                         for (TextBlock textBlock : listTB) {
-                            Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], x * width, y * height);
+                            if (textBlock.getValue().length() < 2) {
+                                Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], 0, 0);
+                            }
                         }
                     }
                 }
@@ -132,6 +166,28 @@ public class FromFileActivity extends AppCompatActivity {
                 //Bitmap endBitmap = Scanner.GetFinalFrame(rotatedBitmap);
                 bitList.add(rotatedBitmap3);
                 Scanner.TEST(rotatedBitmap, bitList);
+
+                Bitmap[] bitArr = new Bitmap[2];
+                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr);
+                //rotatedBitmap = bitArr[0];
+
+
+                Scanner.getNumBitmap(rotatedBitmap2, cords, bitList);
+                Scanner.getNumBitmap2(rotatedBitmap2, cords, bitList, this);
+
+
+                /*List<List<Integer>>[] numList = Scanner.getNums(rotatedBitmap, cords, this);
+                if (!numList[0].isEmpty() && !numList[1].isEmpty()) {
+                    List<Integer>[] vnum = new List[numList[0].size()];
+                    vnum = numList[0].toArray(vnum);
+                    List<Integer>[] hnum = new List[numList[1].size()];
+                    hnum = numList[1].toArray(hnum);
+
+                    Var.hor = hnum;
+                    Var.ver = vnum;
+                    Var.betterNonogram();
+                    Var.nonogramBoard = new NonogramBoard(hnum, vnum);
+                }*/
 
                 //Draw
 

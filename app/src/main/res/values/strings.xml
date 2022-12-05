@@ -53,5 +53,7 @@
     <string name="start">Start</string>
     <string name="camera">Camera</string>
     <string name="options">Options</string>
+    <string name="solve">Solve</string>
+    <string name="prev">Prev</string>
 
 </resources>
