@@ -27,17 +27,6 @@
         app:fieldUnknownColor="#999999"
         app:stepLineColor="#00FF00"/>
 
-    <Button
-        android:id="@+id/back"
-        android:layout_width="350dp"
-        android:layout_height="50dp"
-        android:layout_marginBottom="50dp"
-        android:text="@string/back"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/next"
-        app:layout_constraintTop_toBottomOf="@+id/next" />
-
     <!--<Button
         android:id="@+id/scan"
         android:layout_width="150dp"
@@ -47,6 +36,17 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/next"
         app:layout_constraintTop_toBottomOf="@+id/next" />-->
+
+    <Button
+        android:id="@+id/back"
+        android:layout_width="350dp"
+        android:layout_height="50dp"
+        android:text="@string/back"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/nonogramBoard"
+        app:layout_constraintVertical_bias="0.8" />
 
     <Button
         android:id="@+id/next"

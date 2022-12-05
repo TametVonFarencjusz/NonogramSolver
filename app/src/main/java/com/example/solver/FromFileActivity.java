@@ -10,10 +10,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.util.SparseArray;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.google.android.gms.vision.Frame;
 import com.google.android.gms.vision.text.TextBlock;
 import com.google.android.gms.vision.text.TextRecognizer;
 
@@ -29,6 +31,7 @@ import solver.NonogramBoard;
 
 public class FromFileActivity extends AppCompatActivity {
     Button buttonLoad;
+    Button buttonScan;
     Button buttonNext;
     TextView textView;
     ImageView imageView;
@@ -43,17 +46,18 @@ public class FromFileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_from_file);
 
         buttonLoad = findViewById(R.id.load);
+        buttonScan = findViewById(R.id.scan);
         buttonNext = findViewById(R.id.next);
         textView = findViewById(R.id.text);
         imageView = findViewById(R.id.imageView);
         imageView2 = findViewById(R.id.imageView2);
 
-        /*buttonLoad.setOnClickListener(view -> {
+        buttonLoad.setOnClickListener(view -> {
             Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
             startActivityForResult(intent, 3);
-        });*/
+        });
 
-        buttonLoad.setOnClickListener(view -> {
+        buttonScan.setOnClickListener(view -> {
             Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
             startActivityForResult(intent, 100);
         });
@@ -89,18 +93,44 @@ public class FromFileActivity extends AppCompatActivity {
                 }
                 //Scanner.GetFinalFrame(bitmap);
 
-                TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
-
                 Matrix matrix = new Matrix();
                 matrix.postRotate(0);
 
                 Bitmap rotatedBitmapSource = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
-                Bitmap rotatedBitmapOriginal = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
+                //Bitmap rotatedBitmapOriginal = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
                 Bitmap rotatedBitmap = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
+                Bitmap rotatedBitmap3 = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
+
+
+                TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
+                //Green Rectangle
+                Canvas canvasGreen = new Canvas(rotatedBitmap3);
+                Frame frameGreen = new Frame.Builder().setBitmap(rotatedBitmap).build();
+                SparseArray<TextBlock> textBlockSpareArrayGreen = textRecognizer.detect(frameGreen);
+                List<TextBlock> listTBGreen = Scanner.SparseArrayToList(textBlockSpareArrayGreen);
+                for (TextBlock textBlock : listTBGreen) {
+                    Scanner.drawBorderRectangle(canvasGreen, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
+                }
+
+                //
+                for (int x = 0; x < 3; x++) {
+                    for (int y = 0; y < 3; y++) {
+                        Canvas canvas = new Canvas(rotatedBitmap);
+                        int width = rotatedBitmap.getWidth()/3;
+                        int height = rotatedBitmap.getHeight()/3;
+                        Bitmap rotatedBitmapTemp = Bitmap.createBitmap(bitmap, x * width, y * height, width, height, matrix, true);
+                        Frame frame = new Frame.Builder().setBitmap(rotatedBitmapTemp).build();
+                        SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+                        List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
+                        for (TextBlock textBlock : listTB) {
+                            Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], x * width, y * height);
+                        }
+                    }
+                }
 
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
                 //Bitmap endBitmap = Scanner.GetFinalFrame(rotatedBitmap);
-
+                bitList.add(rotatedBitmap3);
                 Scanner.TEST(rotatedBitmap, bitList);
 
                 //Draw

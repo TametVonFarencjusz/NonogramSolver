@@ -51,5 +51,7 @@
     <string name="attachment_summary_off">Only download attachments when manually requested</string>-->
     <string name="debug">Debug</string>
     <string name="start">Start</string>
+    <string name="camera">Camera</string>
+    <string name="options">Options</string>
 
 </resources>

@@ -5,13 +5,19 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
+import android.util.SparseArray;
 import android.widget.Button;
 import android.widget.EditText;
+
+import com.google.android.gms.vision.Frame;
+import com.google.android.gms.vision.text.TextBlock;
+import com.google.android.gms.vision.text.TextRecognizer;
 
 import org.opencv.android.BaseLoaderCallback;
 import org.opencv.android.LoaderCallbackInterface;
@@ -37,7 +43,6 @@ public class PreCameraActivity extends AppCompatActivity {
         buttonBack = findViewById(R.id.back);
         buttonScan = findViewById(R.id.scan);
         buttonLoad = findViewById(R.id.load);
-
 
         setupButtons();
         widthET = findViewById(R.id.widthET);
@@ -74,7 +79,7 @@ public class PreCameraActivity extends AppCompatActivity {
                 startActivity(intent);*/
                 //Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                 Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                startActivityForResult(intent, 100);
+                startActivityForResult(intent, 101);
             } catch (Exception e) {
                 showAlert(e);
             }
@@ -111,11 +116,39 @@ public class PreCameraActivity extends AppCompatActivity {
 
                 Bitmap rotatedBitmapSource = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
                 Bitmap rotatedBitmap = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
-
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
+
+
+                TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
+                //Censored text
+                /*Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
+                Canvas canvas = new Canvas(censoredBitmap);
+                Frame frame = new Frame.Builder().setBitmap(censoredBitmap).build();
+                SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+                List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
+                for (TextBlock textBlock : listTB) {
+                    Scanner.drawRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
+                }*/
+                //Censoring
+                Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
+                for (int x = 0; x < 3; x++) {
+                    for (int y = 0; y < 3; y++) {
+                        Canvas canvas = new Canvas(censoredBitmap);
+                        int width = censoredBitmap.getWidth()/3;
+                        int height = censoredBitmap.getHeight()/3;
+                        Bitmap rotatedBitmapTemp = Bitmap.createBitmap(bitmap, x * width, y * height, width, height, matrix, true);
+                        Frame frame = new Frame.Builder().setBitmap(rotatedBitmapTemp).build();
+                        SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+                        List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
+                        for (TextBlock textBlock : listTB) {
+                            Scanner.drawRectangle2(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2], x * width, y * height);
+                        }
+                    }
+                }
+
                 Bitmap[] bitArr = new Bitmap[1];
-                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr);
-                rotatedBitmap = bitArr[0];
+                List<Integer>[] cords = Scanner.GetFinalFrame(censoredBitmap, bitArr);
+                //rotatedBitmap = bitArr[0];
 
                 List<List<Integer>>[] numList = Scanner.getNums(rotatedBitmap, cords, this);
 

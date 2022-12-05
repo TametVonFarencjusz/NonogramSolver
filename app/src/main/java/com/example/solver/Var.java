@@ -18,6 +18,9 @@ public class Var {
         return nonogramBoard.Height();
     }
 
+    public static final String version = "22B12";
+    public static final String author = "Szymon Startek";
+
     public static int width;
     public static int height;
 

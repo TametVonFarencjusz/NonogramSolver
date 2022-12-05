@@ -172,6 +172,28 @@ public class Tester {
             Var.ver[4].add(1);
 
             Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
+        } else if (style == 5) {
+            Var.hor = new List[25];
+            Var.ver = new List[25];
+
+            for (int i = 0; i < 25; i++) {
+                Var.hor[i] = new ArrayList<>();
+                Var.hor[i].add(25 - i);
+                Var.ver[i] = new ArrayList<>();
+                Var.ver[i].add(25 - i);
+            }
+            Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
+        } else if (style == 6) {
+            Var.hor = new List[30];
+            Var.ver = new List[30];
+
+            for (int i = 0; i < 30; i++) {
+                Var.hor[i] = new ArrayList<>();
+                Var.hor[i].add(30 - i);
+                Var.ver[i] = new ArrayList<>();
+                Var.ver[i].add(30 - i);
+            }
+            Var.nonogramBoard = new NonogramBoard(Var.hor, Var.ver);
         } else {
             return false;
         }

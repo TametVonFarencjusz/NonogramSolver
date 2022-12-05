@@ -31,17 +31,9 @@ import java.util.List;
 public class Scanner {
     public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
+        //Bitmap bitmap2 = ApplyScale(bitmap);
         double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
-        int dstWidth = bitmap.getWidth();
-        int dstHeight = bitmap.getHeight();
-        if (dstWidth > dstHeight) {
-            dstHeight = (int) (dstHeight * 1000 * scale / dstWidth);
-            dstWidth = (int) (1000 * scale);
-        } else {
-            dstWidth = (int) (dstWidth * 1000 * scale / dstHeight);
-            dstHeight = (int) (1000 * scale);
-        }
-        bitmapOut = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
+        bitmapOut = ApplyScale(bitmap, scale);
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -59,7 +51,7 @@ public class Scanner {
         Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
 
         Mat lines = new Mat();
-        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 200, 500, 10);
+        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 150, 500, 10);
 
 /*        lines = np.reshape(lines, (-1, 2));
 
@@ -145,7 +137,7 @@ public class Scanner {
 
         //Corners
         MatOfPoint corners = new MatOfPoint();
-        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50, new Mat(), 3, false, 0.04);
+        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50 * scale, new Mat(), 3, false, 0.04);
         Point[] cornersArr = corners.toArray();
         for (int i = 0; i < corners.rows(); i++) {
             Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
@@ -165,10 +157,13 @@ public class Scanner {
             yCord.add((int) cornersArr[c].y);
         }
         List<Integer> yCordUpgraded = getBest(xCord, Var.height + 1);
+
+        UnapplyScale(bitmap, scale, bitmapOut, xCordUpgraded, yCordUpgraded);
         cordArray[0] = xCordUpgraded;
         cordArray[1] = yCordUpgraded;
 
         bitArr[0] = bitmapOut;
+
         return cordArray;
     }
 
@@ -195,7 +190,7 @@ public class Scanner {
         TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
 
         for (int i = 0; i < cords[0].size() - 1; i++) {
-            Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(0));
+            Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(1));
 
             Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
             SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
@@ -207,7 +202,7 @@ public class Scanner {
         }
 
         for (int i = 0; i < cords[1].size() - 1; i++) {
-            Bitmap localBitmap = Bitmap.createBitmap(bitmap, 0, cords[1].get(i), cords[0].get(0), cords[1].get(i + 1) - cords[1].get(i));
+            Bitmap localBitmap = Bitmap.createBitmap(bitmap, 0, cords[1].get(i), cords[0].get(1), cords[1].get(i + 1) - cords[1].get(i));
 
             Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
             SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
@@ -337,13 +332,52 @@ public class Scanner {
         p.setAntiAlias(true);
         p.setFilterBitmap(true);
         p.setDither(true);
+        p.setColor(Color.WHITE);
+        p.setStrokeWidth(4);
+
+        //Log.d("K-2SO",  p1.x + " " + p1.y + " " + p2.x + " " + p2.y);
+        canvas.drawRect((float) p1.x, (float) p1.y, (float) p2.x, (float) p2.y, p);
+
+
+    /*    canvas.drawLine((float) p1.x, (float) p1.y, (float) p2.x, (float) p1.y, p);//up
+        canvas.drawLine((float) p1.x, (float) p1.y, (float) p1.x, (float) p2.y, p);//left
+        canvas.drawLine((float) p1.x, (float) p2.y, (float) p2.x, (float) p2.y, p);//down
+        canvas.drawLine((float) p2.x, (float) p1.y, (float) p2.x, (float) p2.y, p);*/
+    }
+
+    public static void drawRectangle2(Canvas canvas, android.graphics.Point p1, android.graphics.Point p2, int x, int y) {
+        Paint p = new Paint();
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setAntiAlias(true);
+        p.setFilterBitmap(true);
+        p.setDither(true);
+        p.setColor(Color.WHITE);
+        p.setStrokeWidth(4);
+
+        int left = Math.min(p1.x + x, canvas.getWidth());
+        int right = Math.min(p2.x + x, canvas.getWidth());
+        int top = Math.min(p1.y + y, canvas.getHeight());
+        int bottom = Math.min(p2.y + y, canvas.getHeight());
+        canvas.drawRect(left, top, right, bottom, p);
+    }
+
+    public static void drawBorderRectangle(Canvas canvas, android.graphics.Point p1, android.graphics.Point p2) {
+        Paint p = new Paint();
+        p.setStyle(Paint.Style.STROKE);
+        p.setAntiAlias(true);
+        p.setFilterBitmap(true);
+        p.setDither(true);
         p.setColor(Color.GREEN);
         p.setStrokeWidth(4);
 
-        canvas.drawLine((float) p1.x, (float) p1.y, (float) p2.x, (float) p1.y, p);//up
+        //Log.d("K-2SO",  p1.x + " " + p1.y + " " + p2.x + " " + p2.y);
+        canvas.drawRect((float) p1.x, (float) p1.y, (float) p2.x, (float) p2.y, p);
+
+
+    /*    canvas.drawLine((float) p1.x, (float) p1.y, (float) p2.x, (float) p1.y, p);//up
         canvas.drawLine((float) p1.x, (float) p1.y, (float) p1.x, (float) p2.y, p);//left
         canvas.drawLine((float) p1.x, (float) p2.y, (float) p2.x, (float) p2.y, p);//down
-        canvas.drawLine((float) p2.x, (float) p1.y, (float) p2.x, (float) p2.y, p);
+        canvas.drawLine((float) p2.x, (float) p1.y, (float) p2.x, (float) p2.y, p);*/
     }
 
     public static Bitmap convertToGrey(Bitmap src, Bitmap dis) {
@@ -361,22 +395,42 @@ public class Scanner {
         return dis;
     }
 
-    //TEST for printing steps of image recognition
-    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList) {
-        Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
-        double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
+    public static Bitmap ApplyScale(Bitmap bitmap, double scale) {
         int dstWidth = bitmap.getWidth();
         int dstHeight = bitmap.getHeight();
         if (dstWidth > dstHeight) {
-            dstHeight = (int) (dstHeight * 1000 * scale / dstWidth);
+            dstHeight = (int) (1000 * dstHeight * scale / dstWidth);
             dstWidth = (int) (1000 * scale);
         } else {
-            dstWidth = (int) (dstWidth * 1000 * scale / dstHeight);
+            dstWidth = (int) (1000 * dstWidth * scale / dstHeight);
             dstHeight = (int) (1000 * scale);
         }
+        return Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
+    }
 
-        bitmapOut = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
-        Bitmap bitmap2 = Bitmap.createScaledBitmap(bitmap, dstWidth, dstHeight, false);
+    public static void UnapplyScale(Bitmap bitmap, double scale, Bitmap bitNow, List<Integer> xCordUpgraded, List<Integer> yCordUpgraded) {
+        int dstWidth = bitmap.getWidth();
+        int dstHeight = bitmap.getHeight();
+        int x, y;
+        for (int i = 0; i < xCordUpgraded.size(); i++) {
+            xCordUpgraded.set(i, xCordUpgraded.get(i) * dstWidth / bitNow.getWidth());
+        }
+        for (int i = 0; i < yCordUpgraded.size(); i++) {
+            yCordUpgraded.set(i, yCordUpgraded.get(i) * dstHeight / bitNow.getHeight());
+        }
+        //int[] arr = new int[]{x, y};
+        //return arr;
+    }
+
+    //public static
+
+    //TEST for printing steps of image recognition
+    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList) {
+        Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
+
+        double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
+        bitmapOut = ApplyScale(bitmap, scale);
+        Bitmap bitmap2 = ApplyScale(bitmap, scale);
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -404,7 +458,7 @@ public class Scanner {
         Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
 
         Mat lines = new Mat();
-        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 200, 500, 10);
+        Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 140, 500, 10);
 
         int maxAngle = 5;
         for (int i = 0; i < lines.rows(); i++) {
@@ -446,7 +500,7 @@ public class Scanner {
 
         //Corners
         MatOfPoint corners = new MatOfPoint();
-        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50, new Mat(), 3, false, 0.04);
+        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50 * scale, new Mat(), 3, false, 0.04);
         Point[] cornersArr = corners.toArray();
         for (int i = 0; i < corners.rows(); i++) {
             Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
