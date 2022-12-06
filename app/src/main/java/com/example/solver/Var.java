@@ -3,6 +3,10 @@ package com.example.solver;
 import android.graphics.Color;
 import android.util.Log;
 
+//import com.google.android.gms.vision.text.TextBlock;
+
+import com.google.mlkit.vision.text.Text;
+
 import java.util.ArrayList;
 import java.util.List;
 

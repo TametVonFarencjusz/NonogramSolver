@@ -15,10 +15,8 @@ import android.util.SparseArray;
 import android.widget.Button;
 import android.widget.EditText;
 
-import com.google.android.gms.vision.Frame;
-import com.google.android.gms.vision.text.Element;
-import com.google.android.gms.vision.text.TextBlock;
-import com.google.android.gms.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognizer;
 
 import org.opencv.android.BaseLoaderCallback;
 import org.opencv.android.LoaderCallbackInterface;
@@ -120,31 +118,18 @@ public class PreCameraActivity extends AppCompatActivity {
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
 
 
-                TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
+                //TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
                 //Censored text
-                /*Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
-                Canvas canvas = new Canvas(censoredBitmap);
-                Frame frame = new Frame.Builder().setBitmap(censoredBitmap).build();
-                SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-                List<TextBlock> listTB = Scanner.SparseArrayToList(textBlockSpareArray);
-                for (TextBlock textBlock : listTB) {
-                    Scanner.drawRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
-                }*/
                 //Censoring
                 Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
-                Canvas canvas = new Canvas(censoredBitmap);
-                Frame frame = new Frame.Builder().setBitmap(censoredBitmap).build();
-                SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-                List<Element> listEle = Scanner.toElementList(Scanner.SparseArrayToList(textBlockSpareArray));
-                /*for (Element element : listEle) {
-                    Scanner.drawRectangle2(canvas, element.getCornerPoints()[0], element.getCornerPoints()[2], 0, 0);
-                }*/
+
+                List<Text.Element> listEle = Scanner.ScanImage(censoredBitmap);
 
                 Bitmap[] bitArr = new Bitmap[1];
                 List<Integer>[] cords = Scanner.GetFinalFrame(censoredBitmap, bitArr, listEle);
                 //rotatedBitmap = bitArr[0];
-
-                List<List<Integer>>[] numList = Scanner.getNums(rotatedBitmap, cords, this);
+                Bitmap thresholdBitmap = Scanner.getAdaptiveThreshold(rotatedBitmap);
+                List<List<Integer>>[] numList = Scanner.getNums(thresholdBitmap, cords, this);
 
                 if (!numList[0].isEmpty() && !numList[1].isEmpty()) {
                     List<Integer>[] vnum = new List[numList[0].size()];

@@ -10,25 +10,18 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
-import android.util.SparseArray;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.google.android.gms.vision.Frame;
-import com.google.android.gms.vision.text.Element;
-import com.google.android.gms.vision.text.TextBlock;
-import com.google.android.gms.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.Text;
 
 import org.opencv.android.BaseLoaderCallback;
 import org.opencv.android.LoaderCallbackInterface;
 import org.opencv.android.OpenCVLoader;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import solver.NonogramBoard;
 
 public class FromFileActivity extends AppCompatActivity {
     Button buttonLoad;
@@ -121,13 +114,21 @@ public class FromFileActivity extends AppCompatActivity {
                 Bitmap rotatedBitmap3 = rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true);
 
 
-                TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
+                //TextRecognizer textRecognizer = new TextRecognizer.Builder(this).build();
                 //Green Rectangle
                 Canvas canvasGreen = new Canvas(rotatedBitmap3);
-                Frame frameGreen = new Frame.Builder().setBitmap(rotatedBitmap).build();
-                SparseArray<TextBlock> textBlockSpareArrayGreen = textRecognizer.detect(frameGreen);
-                List<Element> listEle = Scanner.toElementList(Scanner.SparseArrayToList(textBlockSpareArrayGreen));
+
+
+                /*Frame frameGreen = new Frame.Builder().setBitmap(rotatedBitmap).build();
+                SparseArray<Text.TextBlock> textBlockSpareArrayGreen = textRecognizer.detect(frameGreen);
+                List<Text.Element> listEle = Scanner.toElementList(Scanner.SparseArrayToList(textBlockSpareArrayGreen));
                 for (Element element : listEle) {
+                    Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
+                }*/
+                bitList.add(rotatedBitmapSource.copy(Bitmap.Config.ARGB_8888, true));
+
+                List<Text.Element> listEle = Scanner.ScanImage(rotatedBitmap);
+                for (Text.Element element : listEle) {
                     Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
                 }
 

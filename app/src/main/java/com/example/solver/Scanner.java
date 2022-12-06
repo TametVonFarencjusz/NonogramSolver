@@ -10,11 +10,17 @@ import android.graphics.Paint;
 import android.util.Log;
 import android.util.SparseArray;
 
-import com.google.android.gms.vision.Frame;
-import com.google.android.gms.vision.text.Element;
-import com.google.android.gms.vision.text.Line;
-import com.google.android.gms.vision.text.TextBlock;
-import com.google.android.gms.vision.text.TextRecognizer;
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import org.opencv.android.CameraBridgeViewBase;
 import org.opencv.android.Utils;
@@ -32,7 +38,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class Scanner {
-    public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr, List<Element> elementList) {
+    public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr, List<Text.Element> elementList) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
         //Bitmap bitmap2 = ApplyScale(bitmap);
         double scale = (Math.sqrt(Var.height * Var.width) / 5);
@@ -50,7 +56,7 @@ public class Scanner {
         Imgproc.adaptiveThreshold(mat_gray, edges, 255, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 25, 27);
 
         //
-        for (Element element : elementList) {
+        for (Text.Element element : elementList) {
             int x = element.getCornerPoints()[0].x * bitmapOut.getWidth() / bitmap.getWidth();
             int y = element.getCornerPoints()[0].y * bitmapOut.getHeight() / bitmap.getHeight();
             int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x) * bitmapOut.getWidth() / bitmap.getWidth();
@@ -180,6 +186,24 @@ public class Scanner {
         return cordArray;
     }
 
+    public static Bitmap getAdaptiveThreshold(Bitmap bitmap) {
+        Bitmap bitmapOut = bitmap.copy(bitmap.getConfig(), true);
+        //Bitmap bitmap2 = ApplyScale(bitmap);
+
+        int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
+
+        Mat mat_rgba = new Mat(bitmapOut.getWidth(), bitmapOut.getHeight(), CvType.CV_8UC1);
+        Utils.bitmapToMat(bitmapOut, mat_rgba);
+        Mat mat_gray = new Mat();
+        Imgproc.cvtColor(mat_rgba, mat_gray, Imgproc.COLOR_RGBA2GRAY);
+
+        Mat edges = new Mat();
+        Imgproc.adaptiveThreshold(mat_gray, edges, 255, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 25, 27);
+
+        Utils.matToBitmap(edges, bitmap);
+        return bitmapOut;
+    }
+
     public static List<Integer> getBest(List<Integer> list, int count) {
         Collections.sort(list);
         List<Integer> newList = new ArrayList<>();
@@ -200,29 +224,31 @@ public class Scanner {
         numArray[0] = new ArrayList<>();
         numArray[1] = new ArrayList<>();
 
-        TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
+        //TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
 
         for (int i = 0; i < cords[0].size() - 1; i++) {
             Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(0));
 
-            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
-            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-            List<Element> tbList = toElementList(SparseArrayToList(textBlockSpareArray));
+            //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            //List<Element> tbList = toElementList(SparseArrayToList(textBlockSpareArray));
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
             List<Integer> localList = new ArrayList<>();
-            addNum(localList, tbList);
+            addNum(localList, symbolList);
             numArray[0].add(localList);
         }
 
         for (int i = 0; i < cords[1].size() - 1; i++) {
             Bitmap localBitmap = Bitmap.createBitmap(bitmap, 0, cords[1].get(i), cords[0].get(0), cords[1].get(i + 1) - cords[1].get(i));
 
-            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
-            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-            List<Element> tbList = toElementList(SparseArrayToList(textBlockSpareArray));
+            //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            //List<Element> tbList = toElementList(SparseArrayToList(textBlockSpareArray));
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
             List<Integer> localList = new ArrayList<>();
-            addNum(localList, tbList);
+            addNum(localList, symbolList);
             numArray[1].add(localList);
         }
         return numArray;
@@ -257,9 +283,10 @@ public class Scanner {
             //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
             //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
             //List tbList = SparseArrayToList(textBlockSpareArray);
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
-            //List<Integer> localList = new ArrayList<>();
-            //addNum(localList, tbList);
+            List<Integer> localList = new ArrayList<>();
+            addNum(localList, symbolList);
             //numArray[0].add(localList);
         }
 
@@ -273,10 +300,11 @@ public class Scanner {
             //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
             //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
             //List tbList = SparseArrayToList(textBlockSpareArray);
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
-            // List<Integer> localList = new ArrayList<>();
-            //addNum(localList, tbList);
-            // numArray[1].add(localList);
+            List<Integer> localList = new ArrayList<>();
+            addNum(localList, symbolList);
+            //numArray[1].add(localList);
         }
 
         bitList.add(bitmap2);
@@ -285,7 +313,7 @@ public class Scanner {
 
     public static void getNumBitmap2(Bitmap bitmap, List<Integer>[] cords, List<Bitmap> bitList, Context sth) {
         //List<Bitmap> bitList = new ArrayList<Bitmap>();
-        TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
+        //TextRecognizer textRecognizer = new TextRecognizer.Builder(sth).build();
         //Bitmap bitmap2 = bitmap.copy(Bitmap.Config.ARGB_8888, true);
         //Canvas canvas = new Canvas(bitmap2);
 
@@ -293,12 +321,13 @@ public class Scanner {
             Bitmap localBitmap = Bitmap.createBitmap(bitmap, cords[0].get(i), 0, cords[0].get(i + 1) - cords[0].get(i), cords[1].get(1));
             Canvas canvas = new Canvas(localBitmap);
 
-            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
-            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-            List<TextBlock> tbList = SparseArrayToList(textBlockSpareArray);
+            //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            //List<TextBlock> tbList = SparseArrayToList(textBlockSpareArray);
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
-            for (TextBlock textBlock : tbList) {
-                Scanner.drawBorderRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
+            for (Text.Element block : symbolList) {
+                Scanner.drawBorderRectangle(canvas, block.getCornerPoints()[0], block.getCornerPoints()[2]);
             }
             bitList.add(localBitmap);
         }
@@ -307,21 +336,22 @@ public class Scanner {
             Bitmap localBitmap = Bitmap.createBitmap(bitmap, 0, cords[1].get(i), cords[0].get(1), cords[1].get(i + 1) - cords[1].get(i));
             Canvas canvas = new Canvas(localBitmap);
 
-            Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
-            SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
-            List<TextBlock> tbList = SparseArrayToList(textBlockSpareArray);
+            //Frame frame = new Frame.Builder().setBitmap(localBitmap).build();
+            //SparseArray<TextBlock> textBlockSpareArray = textRecognizer.detect(frame);
+            //List<TextBlock> tbList = SparseArrayToList(textBlockSpareArray);
+            List<Text.Element> symbolList = ScanImage(localBitmap);
 
-            for (TextBlock textBlock : tbList) {
-                Scanner.drawBorderRectangle(canvas, textBlock.getCornerPoints()[0], textBlock.getCornerPoints()[2]);
+            for (Text.Element block : symbolList) {
+                Scanner.drawBorderRectangle(canvas, block.getCornerPoints()[0], block.getCornerPoints()[2]);
             }
             bitList.add(localBitmap);
         }
     }
 
-    public static void addNum(List<Integer> listOut, List<Element> listText) {
+    public static void addNum(List<Integer> listOut, List<Text.Element> listText) {
         clearDetectedNumbers(listText);
-        for (Element ele : listText) {
-            String str = ele.getValue();
+        for (Text.Element ele : listText) {
+            String str = ele.getText();
             str = str.replace("\n", " ");
             str = str.replace("|", " ");
 
@@ -338,17 +368,17 @@ public class Scanner {
         }
     }
 
-    public static List<TextBlock> SparseArrayToList(SparseArray sparseArray) {
-        List<TextBlock> list = new ArrayList<TextBlock>();
+    public static List<Text.TextBlock> SparseArrayToList(SparseArray sparseArray) {
+        List<Text.TextBlock> list = new ArrayList<Text.TextBlock>();
         for (int tb = 0; tb < sparseArray.size(); tb++) {
-            list.add((TextBlock) sparseArray.valueAt(tb));
+            list.add((Text.TextBlock) sparseArray.valueAt(tb));
         }
         return list;
     }
 
-    public static List<Element> toElementList(List<TextBlock> textBlockList) {
+    /*public static List<Text.Element> toElementList(List<Text.TextBlock> textBlockList) {
         List<Element> list = new ArrayList<Element>();
-        for (TextBlock textBlock : textBlockList) {
+        for (Text.TextBlock textBlock : textBlockList) {
             for (Object lineO : textBlock.getComponents()){
                 Line line = (Line) lineO;
                 for (Object elementO : line.getComponents()) {
@@ -358,7 +388,7 @@ public class Scanner {
             }
         }
         return list;
-    }
+    }*/
 
     public static Mat GetFinalFrame(CameraBridgeViewBase.CvCameraViewFrame inputFrame) {
         Mat mat_rgba = inputFrame.rgba();
@@ -380,10 +410,10 @@ public class Scanner {
         return mat;
     }
 
-    public static void clearDetectedNumbers(List<Element> list) {
-        List<Element> l = new ArrayList<>();
-        for (Element element : list) {
-            String str = element.getValue();
+    public static void clearDetectedNumbers(List<Text.Element> list) {
+        List<Text.Element> l = new ArrayList<>();
+        for (Text.Element element : list) {
+            String str = element.getText();
             if (!(str.contains("0") || str.contains("1") || str.contains("2") || str.contains("3") || str.contains("4") || str.contains("5") || str.contains("6") || str.contains("7") || str.contains("8") || str.contains("9"))) {
                 l.add(element);
             }
@@ -487,7 +517,7 @@ public class Scanner {
     }
 
     //TEST for printing steps of image recognition
-    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList, List<Element> elementList) {
+    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList, List<Text.Element> elementList) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
 
         double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
@@ -521,7 +551,7 @@ public class Scanner {
         Utils.matToBitmap(edges, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-        for (Element element : elementList) {
+        for (Text.Element element : elementList) {
             int x = element.getCornerPoints()[0].x * bitmap2.getWidth() / bitmap.getWidth();
             int y = element.getCornerPoints()[0].y * bitmap2.getHeight() / bitmap.getHeight();
             int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x) * bitmap2.getWidth() / bitmap.getWidth();
@@ -539,10 +569,6 @@ public class Scanner {
         Utils.matToBitmap(edges, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-
-        Mat clearColor = mat_gray.clone();
-        Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
-
         /*for (Element element : elementList) {
             int x = element.getCornerPoints()[0].x * bitmap2.getWidth() / bitmap.getWidth();
             int y = element.getCornerPoints()[0].y * bitmap2.getHeight() / bitmap.getHeight();
@@ -554,10 +580,12 @@ public class Scanner {
         //Utils.matToBitmap(clearColor, bitmap2);
         //bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-
         Mat lines = new Mat();
         Imgproc.HoughLines(edges, lines, 1, Math.PI / 180, 140, 500, 10);
 
+        Mat clearColor = mat_gray.clone();
+        Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
+        Mat clearPointsColor = clearColor.clone();
         int maxAngle = 5;
         for (int i = 0; i < lines.rows(); i++) {
             double[] data = lines.get(i, 0);
@@ -579,22 +607,24 @@ public class Scanner {
                 Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 1);
             }
         }
-
         Utils.matToBitmap(clearColor, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-        Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
-        Imgproc.erode(clearColor, clearColor, kernel);
-        Imgproc.erode(clearColor, clearColor, kernel);
+        //TermCriteria criteria = new TermCriteria(TERM_CRITERIA_EPS + TERM_CRITERIA_MAX_ITER, 10, 1.0);
+        //Core.kmeans(,(Var.width) * (Var.height), 10, Core.KMEANS_RANDOM_CENTERS);
+        //Imgproc.kmeans
 
-        Utils.matToBitmap(clearColor, bitmap2);
-        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-        Imgproc.dilate(clearColor, clearColor, kernel);
-        Imgproc.dilate(clearColor, clearColor, kernel);
+        //Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
+        //Imgproc.erode(clearColor, clearColor, kernel);
+        //Imgproc.erode(clearColor, clearColor, kernel);
+        //Utils.matToBitmap(clearColor, bitmap2);
+        //bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
-        Utils.matToBitmap(clearColor, bitmap2);
-        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+        //Imgproc.dilate(clearColor, clearColor, kernel);
+        //Imgproc.dilate(clearColor, clearColor, kernel);
+        //Utils.matToBitmap(clearColor, bitmap2);
+        //bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
         //Corners
         MatOfPoint corners = new MatOfPoint();
@@ -606,5 +636,62 @@ public class Scanner {
 
         Utils.matToBitmap(mat_gray, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+    }
+
+    public static List<Text.Element> ScanImage(Bitmap bitmap) {
+        List<Text.Element> elementList = new ArrayList<>();
+
+        TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        InputImage image = InputImage.fromBitmap(bitmap, 0);
+        Task<Text> result = recognizer.process(image)
+                .addOnSuccessListener(new OnSuccessListener<Text>() {
+                    @Override
+                    public void onSuccess(Text visionText) {
+
+                    }
+                })
+                .addOnFailureListener(
+                        new OnFailureListener() {
+                            @Override
+                            public void onFailure(@NonNull Exception e) {
+
+                            }
+                        });
+
+        for (int i = 0; i < 1000; i++) {
+            try {
+                Thread.sleep(10);
+                if (result.isComplete()) break;
+            } catch (Exception e) {
+
+            }
+        }
+        //Log.d("Fotowoltaika", "Scan worked!");
+
+        //String resultText = result.getText();
+        for (Text.TextBlock block : result.getResult().getTextBlocks()) {
+            //String blockText = block.getText();
+            //Point[] blockCornerPoints = block.getCornerPoints();
+            //Rect blockFrame = block.getBoundingBox();
+            for (Text.Line line : block.getLines()) {
+                //String lineText = line.getText();
+                //Point[] lineCornerPoints = line.getCornerPoints();
+                //Rect lineFrame = line.getBoundingBox();
+                for (Text.Element element : line.getElements()) {
+                    //String elementText = element.getText();
+                    //Point[] elementCornerPoints = element.getCornerPoints();
+                    //Rect elementFrame = element.getBoundingBox();
+                    elementList.add(element);
+                    /*Log.d("R2D2", "Symbols : " + element.getSymbols());
+                    for (Text.Symbol symbol : element.getSymbols()) {
+                        //String symbolText = Element.getText();
+                        //Point[] symbolCornerPoints = Element.getCornerPoints();
+                        //android.graphics.Rect symbolFrame = Element.getBoundingBox();
+
+                    }*/
+                }
+            }
+        }
+        return elementList;
     }
 }
