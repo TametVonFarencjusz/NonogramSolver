@@ -4,7 +4,7 @@
     <string name="height">Height</string>
     <string name="back">Back</string>
     <string name="next">Next</string>
-    <string name="precamerainfo">Set nonogram size:</string>
+    <string name="precamerainfo">Set nonogram size</string>
     <string name="width2">Width:</string>
     <string name="height2">Height:</string>
     <string name="button">Button</string>
@@ -55,5 +55,6 @@
     <string name="options">Options</string>
     <string name="solve">Solve</string>
     <string name="prev">Prev</string>
+    <string name="empty">Empty</string>
 
 </resources>

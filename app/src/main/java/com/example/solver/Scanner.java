@@ -36,13 +36,15 @@ import org.opencv.imgproc.Imgproc;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class Scanner {
-    public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr, List<Text.Element> elementList) {
+    public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
         //Bitmap bitmap2 = ApplyScale(bitmap);
         double scale = (Math.sqrt(Var.height * Var.width) / 5);
         bitmapOut = ApplyScale(bitmap, scale);
+        Bitmap bitmapForCensor = bitmapOut.copy(bitmapOut.getConfig(), true);
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -56,11 +58,13 @@ public class Scanner {
         Imgproc.adaptiveThreshold(mat_gray, edges, 255, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 25, 27);
 
         //
+        Utils.matToBitmap(edges, bitmapForCensor);
+        List<Text.Element> elementList = Scanner.ScanImage(bitmapForCensor);
         for (Text.Element element : elementList) {
-            int x = element.getCornerPoints()[0].x * bitmapOut.getWidth() / bitmap.getWidth();
-            int y = element.getCornerPoints()[0].y * bitmapOut.getHeight() / bitmap.getHeight();
-            int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x) * bitmapOut.getWidth() / bitmap.getWidth();
-            int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y) * bitmapOut.getHeight() / bitmap.getHeight();
+            int x = element.getCornerPoints()[0].x;
+            int y = element.getCornerPoints()[0].y;
+            int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
+            int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
             Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
             //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
         }
@@ -361,8 +365,15 @@ public class Scanner {
                     int num = Integer.parseInt(numString);
                     listOut.add(num);
                     //temp += numString + "\n";
-                    Log.d("C3PO", numString);
+                    Log.d("SW_C3PO", numString);
                 } catch (Exception ignored) {
+                    if (Objects.equals(numString, "o") || Objects.equals(numString, "O")) {
+                        listOut.add(0);
+                        Log.d("SW_C3PO", "False 0: " + numString);
+                    }
+                    else {
+                        Log.d("SW_C3PO-2", "False: " + numString);
+                    }
                 }
             }
         }
@@ -415,7 +426,9 @@ public class Scanner {
         for (Text.Element element : list) {
             String str = element.getText();
             if (!(str.contains("0") || str.contains("1") || str.contains("2") || str.contains("3") || str.contains("4") || str.contains("5") || str.contains("6") || str.contains("7") || str.contains("8") || str.contains("9"))) {
-                l.add(element);
+                if (!(str.contains("o") || str.contains("O"))){
+                    l.add(element);
+                }
             }
         }
         list.removeAll(l);
@@ -517,12 +530,13 @@ public class Scanner {
     }
 
     //TEST for printing steps of image recognition
-    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList, List<Text.Element> elementList) {
+    public static void TEST(Bitmap bitmap, List<Bitmap> bitmapList) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
 
         double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
         bitmapOut = ApplyScale(bitmap, scale);
         Bitmap bitmap2 = ApplyScale(bitmap, scale);
+        Bitmap bitmapForCensor = bitmap2.copy(bitmap2.getConfig(), true);
 
         int lineLen = (int) Math.sqrt(bitmapOut.getWidth() * bitmapOut.getWidth() + bitmapOut.getHeight() * bitmapOut.getHeight());
 
@@ -551,14 +565,36 @@ public class Scanner {
         Utils.matToBitmap(edges, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
+
+        //Censor 1
+        Utils.matToBitmap(edges, bitmapForCensor);
+        List<Text.Element> elementList = Scanner.ScanImage(bitmapForCensor);
+        clearDetectedNumbers(elementList);
         for (Text.Element element : elementList) {
-            int x = element.getCornerPoints()[0].x * bitmap2.getWidth() / bitmap.getWidth();
-            int y = element.getCornerPoints()[0].y * bitmap2.getHeight() / bitmap.getHeight();
-            int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x) * bitmap2.getWidth() / bitmap.getWidth();
-            int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y) * bitmap2.getHeight() / bitmap.getHeight();
+            int x = element.getCornerPoints()[0].x;
+            int y = element.getCornerPoints()[0].y;
+            int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
+            int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
             Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
             //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
         }
+        Utils.matToBitmap(edges, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+        //Censor 2
+        Utils.matToBitmap(edges, bitmapForCensor);
+        elementList = Scanner.ScanImage(bitmapForCensor);
+        clearDetectedNumbers(elementList);
+        for (Text.Element element : elementList) {
+            int x = element.getCornerPoints()[0].x;
+            int y = element.getCornerPoints()[0].y;
+            int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
+            int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
+            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
+            //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
+        }
+        Utils.matToBitmap(edges, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
 
         Utils.matToBitmap(edges, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));

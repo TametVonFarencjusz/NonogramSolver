@@ -28,11 +28,8 @@ import java.util.Objects;
 import solver.NonogramBoard;
 
 public class PreCameraActivity extends AppCompatActivity {
-    EditText widthET;
-    EditText heightET;
-    Button buttonBack;
-    Button buttonScan;
-    Button buttonLoad;
+    EditText widthET, heightET;
+    Button buttonBack, buttonScan, buttonLoad, buttonEmpty;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +39,7 @@ public class PreCameraActivity extends AppCompatActivity {
         buttonBack = findViewById(R.id.back);
         buttonScan = findViewById(R.id.scan);
         buttonLoad = findViewById(R.id.load);
+        buttonEmpty = findViewById(R.id.empty);
 
         setupButtons();
         widthET = findViewById(R.id.widthET);
@@ -95,6 +93,19 @@ public class PreCameraActivity extends AppCompatActivity {
                 showAlert(e);
             }
         });
+        buttonEmpty.setOnClickListener(view -> {
+            try {
+                Var.width = Integer.parseInt(String.valueOf(widthET.getText()));
+                Var.height = Integer.parseInt(String.valueOf(heightET.getText()));
+                if (Var.width <= 0 || Var.height <= 0) throw new Exception("0");
+
+                Var.blankerNonogram();
+                Intent intent = new Intent(PreCameraActivity.this, PreSolverActivity.class);
+                startActivity(intent);
+            } catch (Exception e) {
+                showAlert(e);
+            }
+        });
     }
 
     @Override
@@ -123,10 +134,10 @@ public class PreCameraActivity extends AppCompatActivity {
                 //Censoring
                 Bitmap censoredBitmap = rotatedBitmap.copy(Bitmap.Config.ARGB_8888, true);
 
-                List<Text.Element> listEle = Scanner.ScanImage(censoredBitmap);
+                //List<Text.Element> listEle = Scanner.ScanImage(censoredBitmap);
 
                 Bitmap[] bitArr = new Bitmap[1];
-                List<Integer>[] cords = Scanner.GetFinalFrame(censoredBitmap, bitArr, listEle);
+                List<Integer>[] cords = Scanner.GetFinalFrame(censoredBitmap, bitArr);
                 //rotatedBitmap = bitArr[0];
                 Bitmap thresholdBitmap = Scanner.getAdaptiveThreshold(rotatedBitmap);
                 List<List<Integer>>[] numList = Scanner.getNums(thresholdBitmap, cords, this);

@@ -140,6 +140,19 @@ public class Var {
         }
         return "";
     }
+
+    public static void blankerNonogram() {
+        hor = new List[height];
+        ver = new List[width];
+
+        for (int i = 0; i < height; i++) {
+            hor[i] = new ArrayList<>();
+        }
+        for (int i = 0; i < width; i++) {
+            ver[i] = new ArrayList<>();
+        }
+        nonogramBoard = new NonogramBoard(hor, ver);
+    }
 }
 
 //Droids

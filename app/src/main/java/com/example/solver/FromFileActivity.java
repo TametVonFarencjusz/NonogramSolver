@@ -135,10 +135,10 @@ public class FromFileActivity extends AppCompatActivity {
                 Scanner.convertToGrey(rotatedBitmap, rotatedBitmap);
                 //Bitmap endBitmap = Scanner.GetFinalFrame(rotatedBitmap);
                 bitList.add(rotatedBitmap3);
-                Scanner.TEST(rotatedBitmap, bitList, listEle);
+                Scanner.TEST(rotatedBitmap, bitList);
 
                 Bitmap[] bitArr = new Bitmap[2];
-                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr, listEle);
+                List<Integer>[] cords = Scanner.GetFinalFrame(rotatedBitmap, bitArr);
                 //rotatedBitmap = bitArr[0];
 
 
