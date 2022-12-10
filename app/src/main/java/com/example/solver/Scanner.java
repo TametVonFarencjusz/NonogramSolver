@@ -24,13 +24,16 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import org.opencv.android.CameraBridgeViewBase;
 import org.opencv.android.Utils;
+import org.opencv.core.Core;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
+import org.opencv.core.MatOfInt;
 import org.opencv.core.MatOfPoint;
 import org.opencv.core.Point;
 import org.opencv.core.Rect;
 import org.opencv.core.Scalar;
 import org.opencv.core.Size;
+import org.opencv.core.TermCriteria;
 import org.opencv.imgproc.Imgproc;
 
 import java.util.ArrayList;
@@ -42,7 +45,7 @@ public class Scanner {
     public static List<Integer>[] GetFinalFrame(Bitmap bitmap, Bitmap[] bitArr) {
         Bitmap bitmapOut = bitmap;//bitmap.copy(bitmap.getConfig(), true);
         //Bitmap bitmap2 = ApplyScale(bitmap);
-        double scale = (Math.sqrt(Var.height * Var.width) / 5);
+        double scale = Math.sqrt(Math.sqrt(Var.height * Var.width) / 5);
         bitmapOut = ApplyScale(bitmap, scale);
         Bitmap bitmapForCensor = bitmapOut.copy(bitmapOut.getConfig(), true);
 
@@ -65,7 +68,7 @@ public class Scanner {
             int y = element.getCornerPoints()[0].y;
             int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
             int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
-            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
+            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar(255, 255, 255), Imgproc.FILLED);
             //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
         }
 
@@ -105,27 +108,10 @@ public class Scanner {
                         b = np.array([r_hor, r_ver]);
                         intersection_point = np.linalg.solve(a, b);
                         intersection_points.append(intersection_point);
-        }}}}
+        }}}}*/
 
-        //if not intersection_points: return []
-
-        dists = spatial.distance.pdist(intersection_points)
-        single_linkage = cluster.hierarchy.single(dists)
-        flat_clusters = cluster.hierarchy.fcluster(single_linkage, 15, 'distance')
-        cluster_dict = defaultdict(list)
-        for i in range(len(flat_clusters)):
-        cluster_dict[flat_clusters[i]].append(intersection_points[i])
-        cluster_values = cluster_dict.values()
-        clusters = map(lambda arr:(np.mean(np.array(arr)[:,0]),np.mean(np.array(arr)[:,1])),
-        cluster_values)
-
-        clusters = sorted(list(clusters), key = lambda k:k[1])
-
-        for n in range(9):
-        clusters[9 * n:9 * (n + 1)] =sorted(clusters[9 * n:9 * (n + 1)],key = lambda k:
-        k[0])
-
-        return clusters*/
+        List<double[]> listVertical = new ArrayList<>();
+        List<double[]> listHorizontal = new ArrayList<>();
         int maxAngle = 2;
         for (int i = 0; i < lines.rows(); i++) {
             double[] data = lines.get(i, 0);
@@ -143,43 +129,77 @@ public class Scanner {
                 pt1.y = Math.round(y0 + lineLen * (a));
                 pt2.x = Math.round(x0 - lineLen * (-b));
                 pt2.y = Math.round(y0 - lineLen * (a));
-                Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 3);
+                if ((theta < maxAngle * Math.PI / 180 || theta > (180 - maxAngle) * Math.PI / 180)) {
+                    Imgproc.line(clearColor, pt1, pt2, new Scalar(10, 10, 10), 2);
+                    listVertical.add(data);
+                } else {
+                    Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 2);
+                    listHorizontal.add(data);
+                }
             }
         }
 
-        Mat kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size((3 * 3) + 1, (3 * 3) + 1));
-        Imgproc.erode(clearColor, clearColor, kernel);
-        Imgproc.erode(clearColor, clearColor, kernel);
+        List<Point> points = new ArrayList<>();
+        List<Integer> pointsX = new ArrayList<>();
+        List<Integer> pointsY = new ArrayList<>();
 
-        //saveMat(clearColor, bitmap2);
-
-        Imgproc.dilate(clearColor, clearColor, kernel);
-        Imgproc.dilate(clearColor, clearColor, kernel);
-
-        //Imgproc.adaptiveThreshold(mat_gray, mat_gray, 200, Imgproc.ADAPTIVE_THRESH_MEAN_C, Imgproc.THRESH_BINARY, 13, 12);
-
-        //Corners
-        MatOfPoint corners = new MatOfPoint();
-        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50 * scale, new Mat(), 3, false, 0.04);
-        Point[] cornersArr = corners.toArray();
-        for (int i = 0; i < corners.rows(); i++) {
-            Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
+        for (double[] lineV : listVertical) {
+            for (double[] lineH : listHorizontal) {
+                Point point = intersection(lineV, lineH);
+                //Imgproc.circle(clearColor, point, 4, new Scalar(150, 150, 150), 3);
+                points.add(point);
+                pointsX.add((int) point.x);
+                pointsY.add((int) point.y);
+            }
         }
-        Utils.matToBitmap(mat_gray, bitmapOut);
 
+        //TermCriteria criteria = new TermCriteria(TermCriteria.COUNT, 100, 1);
+        TermCriteria criteria = new TermCriteria(TermCriteria.EPS + TermCriteria.MAX_ITER, 100, 1);
+        //X
+        Mat tempMatX = new Mat(pointsX.size(), 1, CvType.CV_32S);
+        Mat centersX = new Mat();
+        Mat labelsX = new Mat();
+        int[] pointsArrayX = new int[pointsX.size()];
+        for (int i = 0; i < pointsX.size(); i++) {
+            pointsArrayX[i] = pointsX.get(i);
+        }
+        tempMatX.put(0, 0, pointsArrayX);
+        tempMatX.convertTo(tempMatX, CvType.CV_32F);
+        Core.kmeans(tempMatX, Var.width + 1, labelsX, criteria, 1, Core.KMEANS_PP_CENTERS, centersX);
+        //Y
+        Mat labelsY = new Mat();
+        Mat centersY = new Mat();
+        Mat tempMatY = new Mat(pointsY.size(), 1, CvType.CV_32S);
+        int[] pointsArrayY = new int[pointsY.size()];
+        for (int i = 0; i < pointsY.size(); i++) {
+            pointsArrayY[i] = pointsY.get(i);
+        }
+        tempMatY.put(0, 0, pointsArrayY);
+        tempMatY.convertTo(tempMatY, CvType.CV_32F);
+        Core.kmeans(tempMatY, Var.height + 1, labelsY, criteria, 1, Core.KMEANS_PP_CENTERS, centersY);
+        //
+        /*for (int i = 0; i < centersY.size().height; i++) {
+            for (int j = 0; j < centersX.size().height; j++) {
+                Point point = new Point(centersX.get(i, 0)[0], centersY.get(j, 0)[0]);
+                Imgproc.circle(clearColor, point, 10, new Scalar(150, 150, 150), 3);
+            }
+        }*/
         List<Integer>[] cordArray = new ArrayList[2];
 
-        List<Integer> xCord = new ArrayList<>();
-        for (int c = 0; c < corners.rows(); c++) {
-            xCord.add((int) cornersArr[c].x);
+        List<Integer> xCordUpgraded = new ArrayList<>();
+        for (int c = 0; c < centersX.size().height; c++) {
+            //Point point = new Point(centersX.get(i, 0)[0], centersY.get(j, 0)[0]);
+            xCordUpgraded.add((int) centersX.get(c, 0)[0]);
         }
-        List<Integer> xCordUpgraded = getBest(xCord, Var.width + 1);
+        Collections.sort(xCordUpgraded);
 
-        List<Integer> yCord = new ArrayList<>();
-        for (int c = 0; c < corners.rows(); c++) {
-            yCord.add((int) cornersArr[c].y);
+        List<Integer> yCordUpgraded = new ArrayList<>();
+        for (int c = 0; c < centersY.size().height; c++) {
+            //Point point = new Point(centersX.get(i, 0)[0], centersY.get(j, 0)[0]);
+            yCordUpgraded.add((int) centersY.get(c, 0)[0]);
         }
-        List<Integer> yCordUpgraded = getBest(yCord, Var.height + 1);
+        Collections.sort(yCordUpgraded);
+
 
         UpScale(bitmap, bitmapOut, xCordUpgraded, yCordUpgraded);
         cordArray[0] = xCordUpgraded;
@@ -370,8 +390,7 @@ public class Scanner {
                     if (Objects.equals(numString, "o") || Objects.equals(numString, "O")) {
                         listOut.add(0);
                         Log.d("SW_C3PO", "False 0: " + numString);
-                    }
-                    else {
+                    } else {
                         Log.d("SW_C3PO-2", "False: " + numString);
                     }
                 }
@@ -426,7 +445,7 @@ public class Scanner {
         for (Text.Element element : list) {
             String str = element.getText();
             if (!(str.contains("0") || str.contains("1") || str.contains("2") || str.contains("3") || str.contains("4") || str.contains("5") || str.contains("6") || str.contains("7") || str.contains("8") || str.contains("9"))) {
-                if (!(str.contains("o") || str.contains("O"))){
+                if (!(str.contains("o") || str.contains("O"))) {
                     l.add(element);
                 }
             }
@@ -575,7 +594,7 @@ public class Scanner {
             int y = element.getCornerPoints()[0].y;
             int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
             int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
-            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
+            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar(255, 255, 255), Imgproc.FILLED);
             //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
         }
         Utils.matToBitmap(edges, bitmap2);
@@ -589,7 +608,7 @@ public class Scanner {
             int y = element.getCornerPoints()[0].y;
             int height = (element.getCornerPoints()[2].x - element.getCornerPoints()[0].x);
             int width = (element.getCornerPoints()[2].y - element.getCornerPoints()[0].y);
-            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar( 255, 255, 255 ), Imgproc.FILLED);
+            Imgproc.rectangle(edges, new Rect(x, y, height, width), new Scalar(255, 255, 255), Imgproc.FILLED);
             //Scanner.drawBorderRectangle(canvasGreen, element.getCornerPoints()[0], element.getCornerPoints()[2]);
         }
         Utils.matToBitmap(edges, bitmap2);
@@ -622,6 +641,10 @@ public class Scanner {
         Mat clearColor = mat_gray.clone();
         Imgproc.threshold(clearColor, clearColor, -1, 255, Imgproc.THRESH_BINARY);
         Mat clearPointsColor = clearColor.clone();
+
+        List<double[]> listVertical = new ArrayList<>();
+        List<double[]> listHorizontal = new ArrayList<>();
+
         int maxAngle = 5;
         for (int i = 0; i < lines.rows(); i++) {
             double[] data = lines.get(i, 0);
@@ -633,6 +656,7 @@ public class Scanner {
                 double b = Math.sin(theta);
                 double x0 = a * rho;
                 double y0 = b * rho;
+
                 //Drawing lines on the image
                 Point pt1 = new Point();
                 Point pt2 = new Point();
@@ -640,9 +664,70 @@ public class Scanner {
                 pt1.y = Math.round(y0 + lineLen * (a));
                 pt2.x = Math.round(x0 - lineLen * (-b));
                 pt2.y = Math.round(y0 - lineLen * (a));
-                Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 1);
+                if ((theta < maxAngle * Math.PI / 180 || theta > (180 - maxAngle) * Math.PI / 180)) {
+                    Imgproc.line(clearColor, pt1, pt2, new Scalar(10, 10, 10), 2);
+                    listVertical.add(data);
+                } else {
+                    Imgproc.line(clearColor, pt1, pt2, new Scalar(0, 0, 0), 2);
+                    listHorizontal.add(data);
+                }
             }
         }
+        Utils.matToBitmap(clearColor, bitmap2);
+        bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
+
+        List<Point> points = new ArrayList<>();
+        List<Integer> pointsX = new ArrayList<>();
+        List<Integer> pointsY = new ArrayList<>();
+
+        for (double[] lineV : listVertical) {
+            for (double[] lineH : listHorizontal) {
+                Point point = intersection(lineV, lineH);
+                //Imgproc.circle(clearColor, point, 4, new Scalar(150, 150, 150), 3);
+                points.add(point);
+                pointsX.add((int) point.x);
+                pointsY.add((int) point.y);
+            }
+        }
+
+
+
+        //TermCriteria criteria = new TermCriteria(TermCriteria.COUNT, 100, 1);
+        TermCriteria criteria = new TermCriteria(TermCriteria.EPS + TermCriteria.MAX_ITER, 100, 1);
+        //X
+        Mat tempMatX = new Mat(pointsX.size(), 1, CvType.CV_32S);
+        Mat centersX = new Mat();
+        Mat labelsX = new Mat();
+        int[] pointsArrayX = new int[pointsX.size()];
+        for (int i = 0; i < pointsX.size(); i++) {
+            pointsArrayX[i] = pointsX.get(i);
+        }
+        tempMatX.put(0, 0, pointsArrayX);
+        tempMatX.convertTo(tempMatX, CvType.CV_32F);
+        Core.kmeans(tempMatX, Var.width + 1, labelsX, criteria, 1, Core.KMEANS_PP_CENTERS, centersX);
+        //Y
+        Mat labelsY = new Mat();
+        Mat centersY = new Mat();
+        Mat tempMatY = new Mat(pointsY.size(), 1, CvType.CV_32S);
+        int[] pointsArrayY = new int[pointsY.size()];
+        for (int i = 0; i < pointsY.size(); i++) {
+            pointsArrayY[i] = pointsY.get(i);
+        }
+        tempMatY.put(0, 0, pointsArrayY);
+        tempMatY.convertTo(tempMatY, CvType.CV_32F);
+        Core.kmeans(tempMatY, Var.height + 1, labelsY, criteria, 1, Core.KMEANS_PP_CENTERS, centersY);
+        //
+        for (int i = 0; i < centersY.size().height; i++) {
+            for (int j = 0; j < centersX.size().height; j++) {
+                Point point = new Point(centersX.get(i, 0)[0], centersY.get(j, 0)[0]);
+                Imgproc.circle(clearColor, point, 10, new Scalar(150, 150, 150), 3);
+            }
+        }
+
+        //criteria = (cv.TERM_CRITERIA_EPS + cv.TERM_CRITERIA_MAX_ITER, 10, 1.0)
+        //ret,label,center=cv.kmeans(Z,2,None,criteria,10,cv.KMEANS_RANDOM_CENTERS)
+        //Core.kmeans(, (Var.width+1)*(Var.height+1), );
+
         Utils.matToBitmap(clearColor, bitmap2);
         bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
@@ -663,11 +748,17 @@ public class Scanner {
         //bitmapList.add(bitmap2.copy(bitmap2.getConfig(), true));
 
         //Corners
-        MatOfPoint corners = new MatOfPoint();
-        Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50 * scale, new Mat(), 3, false, 0.04);
-        Point[] cornersArr = corners.toArray();
-        for (int i = 0; i < corners.rows(); i++) {
-            Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
+        ///MatOfPoint corners = new MatOfPoint();
+        ///Imgproc.goodFeaturesToTrack(clearColor, corners, 500, 0.50, 50 * scale, new Mat(), 3, false, 0.04);
+        ///Point[] cornersArr = corners.toArray();
+        ///for (int i = 0; i < corners.rows(); i++) {
+        ///    Imgproc.circle(mat_gray, cornersArr[i], 10, new Scalar(150, 150, 150), 4);
+        ///}
+        for (int i = 0; i < centersY.size().height; i++) {
+            for (int j = 0; j < centersX.size().height; j++) {
+                Point point = new Point(centersX.get(i, 0)[0], centersY.get(j, 0)[0]);
+                Imgproc.circle(mat_gray, point, 10, new Scalar(150, 150, 150), 3);
+            }
         }
 
         Utils.matToBitmap(mat_gray, bitmap2);
@@ -729,5 +820,18 @@ public class Scanner {
             }
         }
         return elementList;
+    }
+
+    public static Point intersection(double[] line1, double[] line2) {
+        double rho1 = line1[0];
+        double theta1 = line1[1];
+        double rho2 = line2[0];
+        double theta2 = line2[1];
+        //double[] A = new double[] {Math.cos(theta1), Math.sin(theta1), Math.cos(theta2), Math.sin(theta2)};
+        //double[] b = new double[] {rho1, rho2};
+
+        double x0 = Math.cos(theta1) * rho1 + Math.cos(theta2) * rho2;
+        double y0 = Math.sin(theta1) * rho1 + Math.sin(theta2) * rho2;
+        return new Point(Math.round(x0), Math.round(y0));
     }
 }

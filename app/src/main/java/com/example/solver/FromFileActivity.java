@@ -166,7 +166,7 @@ public class FromFileActivity extends AppCompatActivity {
                 //Scanner.GetBetterFrame(rotatedBitmapOriginal, rotatedBitmapOriginal);
                 //imageView2.setImageBitmap(rotatedBitmapOriginal);
             } catch (Exception e) {
-                Log.d("R2D2", e.getMessage());
+                Log.d("SW_R2D2", e.getMessage());
             }
         }
     }
